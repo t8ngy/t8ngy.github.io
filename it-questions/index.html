@@ -893,6 +893,45 @@ body{background:var(--bg);background-attachment:scroll}
   padding:7px 11px;min-height:42px;font-size:.95rem}
 .navgrid button.expired{background:var(--bad-soft);color:var(--bad);border-color:transparent}
 .session-head .timer{flex:none}
+
+/* ---------- admin panel ---------- */
+.admin-link{background:none;border:0;color:var(--faint);font-size:.82rem;font-weight:600;
+  padding:4px 8px;min-height:32px;border-radius:8px}
+.admin-link:hover{color:var(--muted);background:var(--surface2)}
+.adm-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.adm-head h1{font-size:1.6rem;margin:0}
+.adm-head .spacer{margin-inline-start:auto}
+.adm-login{max-width:430px;margin:34px auto}
+.adm-login h1{font-size:1.5rem;margin:0 0 4px}
+.adm-form{display:flex;flex-direction:column;gap:14px;margin-top:16px}
+.adm-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:12px;margin:16px 0}
+.adm-stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px 16px}
+.adm-stat .num{font-family:"Cairo",sans-serif;font-weight:800;font-size:1.55rem;line-height:1.2}
+.adm-stat .lbl{color:var(--muted);font-size:.88rem;font-weight:600}
+.adm-sec{margin-top:22px}
+.adm-sec>h2{font-size:1.22rem;margin:0 0 4px}
+.adm-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.adm-tools .field{flex:1 1 220px}
+.adm-rows{display:flex;flex-direction:column}
+.adm-row{display:flex;gap:8px 18px;flex-wrap:wrap;align-items:center;
+  padding:11px 4px;border-bottom:1px solid var(--line)}
+.adm-row:last-child{border-bottom:0}
+.adm-row .who{flex:1 1 170px;min-width:0}
+.adm-row .who b{display:block;overflow-wrap:anywhere}
+.adm-row .meta{flex:1 1 128px;color:var(--muted);font-size:.9rem}
+.adm-row .meta b{color:var(--ink);font-weight:600}
+.adm-row .meta .k{display:block;font-size:.76rem;color:var(--faint);font-weight:700}
+.adm-dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--good)}
+.adm-del{flex:none;border:1px solid var(--line);background:var(--surface2);color:var(--bad);
+  border-radius:10px;padding:6px 13px;font-weight:700;font-size:.88rem;min-height:38px}
+.adm-del.confirm{background:var(--bad);color:#fff;border-color:transparent}
+.adm-pager{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.adm-empty{color:var(--muted);padding:14px 4px;margin:0}
+@media (max-width:560px){
+  .adm-row .meta{flex-basis:calc(50% - 9px)}
+  .adm-head h1{font-size:1.35rem}
+}
 </style>
 </head>
 <body>
@@ -1247,6 +1286,11 @@ body{background:var(--bg);background-attachment:scroll}
     </section>
   </div>
 
+  <!-- ================= ADMIN ================= -->
+  <div id="page-admin" class="page" hidden>
+    <div id="adminArea"></div>
+  </div>
+
   <footer class="reveal">
     <div class="foot-grid">
       <div>
@@ -1274,6 +1318,7 @@ body{background:var(--bg);background-attachment:scroll}
     <div class="foot-bottom">
       <span>ذاكر صح، وجرّب نفسك قبل الامتحان.</span>
       <span>610 سؤال بشرح كامل · 5 مواد على جدول امتحاناتك</span>
+      <button type="button" class="admin-link" id="adminLink">أدمن</button>
     </div>
   </footer>
 </main>
@@ -3310,5 +3355,678 @@ window.addEventListener("beforeunload",function(){
 })();
 </script>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+<script>
+"use strict";
+/* ================================================================
+   تتبّع الزوّار + لوحة الأدمن (Supabase)
+   - عميل anon للتتبّع (زيارة + نبض آخر ظهور كل دقيقة)، وعميل منفصل
+     بجلسة الأدمن للقراءة والحذف (الأدمن المسجّل دخول مالوش insert).
+   - «فاتحين دلوقتي» بتتاخد من آخر ظهور في قاعدة البيانات، مش من
+     قناة بث — عشان أسماء اللي فاتحين ما توصلش لأي زائر.
+   - لو المكتبة ما اتحمّلتش أو الشبكة وقعت، الموقع يشتغل عادي
+     من غير تتبّع ولا أي كسر في الوظائف.
+================================================================ */
+(function(){
+  var SB_URL = "https://ppbhfgtxijwelmztblkz.supabase.co";
+  var SB_KEY = "sb_publishable_X02wkYWkiVIB5O_kukbSoA_ucuHdXMT";
+  var SUBJECT = "البنية التحتية لتكنولوجيا المعلومات";
+  var MODE_LABEL = {train:"تدريب فردي", exam:"امتحان تجريبي",
+                    mistakes:"مراجعة أخطاء", coop:"تحدّي صحاب"};
+  var PAGE_SIZE = 20;
+
+  var sbAnon = null, sbAdmin = null;
+  try{
+    if(window.supabase && window.supabase.createClient){
+      sbAnon = window.supabase.createClient(SB_URL, SB_KEY,
+        {auth:{persistSession:false, autoRefreshToken:false}});
+      sbAdmin = window.supabase.createClient(SB_URL, SB_KEY);
+    }
+  }catch(e){ sbAnon = null; sbAdmin = null; }
+
+  /* ---------- هوية الزائر ---------- */
+  var visitorId = null;
+  try{
+    visitorId = localStorage.getItem("itinfra-visitor-id");
+    if(!visitorId){
+      visitorId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+        : "v" + Date.now().toString(36) + Math.random().toString(36).slice(2,12);
+      localStorage.setItem("itinfra-visitor-id", visitorId);
+    }
+  }catch(e){
+    visitorId = "v" + Date.now().toString(36) + Math.random().toString(36).slice(2,12);
+  }
+  var sessionStart = Date.now();
+  /* فلتر تحديث صف الزيارة: الزائر ما يقدرش يقرأ الصفوف عشان يجيب id،
+     فبنحدّث بمعرّف الزائر ووقت بداية الجلسة (بهامش دقيقتين لفرق الساعة). */
+  var sessionFloor = new Date(sessionStart - 120000).toISOString();
+  var adminOpen = false;
+
+  function myName(){
+    try{ return (window.store && store.name) ? String(store.name).slice(0,60) : null; }
+    catch(e){ return null; }
+  }
+  function pageLabel(){
+    if(adminOpen) return "لوحة الأدمن";
+    try{
+      if(typeof currentPage !== "undefined" && currentPage === "subject")
+        return SUBJECT + " · " + (MODE_LABEL[currentMode] || "تدريب");
+    }catch(e){}
+    return "الرئيسية";
+  }
+
+  /* ---------- تسجيل الزيارة ونبض الحضور ---------- */
+  function updateVisit(fields){
+    if(!sbAnon) return;
+    try{
+      sbAnon.from("visits").update(fields)
+        .eq("visitor_id", visitorId).gte("started_at", sessionFloor)
+        .then(function(){}, function(){});
+    }catch(e){}
+  }
+  function syncPage(){
+    updateVisit({last_seen_at:new Date().toISOString(), page:pageLabel(),
+                 name:myName()});
+  }
+  if(sbAnon){
+    try{
+      sbAnon.from("visits").insert({
+        visitor_id:visitorId, name:myName(), student_code:null,
+        page:pageLabel(),
+        user_agent:String(navigator.userAgent || "").slice(0,180)
+      }).then(function(){}, function(){});
+    }catch(e){}
+    setInterval(function(){ syncPage(); }, 60000);
+    /* آخر تحديث قبل قفل الصفحة — fetch بـ keepalive عشان يوصل */
+    var finalPing = function(){
+      try{
+        fetch(SB_URL + "/rest/v1/visits?visitor_id=eq." +
+              encodeURIComponent(visitorId) +
+              "&started_at=gte." + encodeURIComponent(sessionFloor), {
+          method:"PATCH", keepalive:true,
+          headers:{"apikey":SB_KEY, "Authorization":"Bearer " + SB_KEY,
+                   "Content-Type":"application/json",
+                   "Prefer":"return=minimal"},
+          body:JSON.stringify({last_seen_at:new Date().toISOString(),
+                               page:pageLabel(), name:myName()})
+        }).catch(function(){});
+      }catch(e){}
+    };
+    window.addEventListener("pagehide", finalPing);
+    document.addEventListener("visibilitychange", function(){
+      if(document.visibilityState === "hidden") finalPing();
+      else syncPage();
+    });
+  }
+
+  /* ---------- تسجيل المحاولات ---------- */
+  function logAttempt(mode, total, correct){
+    if(!sbAnon || !total || total <= 0) return;
+    try{
+      sbAnon.from("attempts").insert({
+        visitor_id:visitorId, name:myName(), student_code:null,
+        subject:SUBJECT, mode:mode,
+        total:total, correct:Math.max(0, Math.min(correct, total))
+      }).then(function(){}, function(){});
+    }catch(e){}
+  }
+
+  /* ---------- ربط خفيف بالوظائف القائمة ---------- */
+  try{
+    var origShowPage = showPage;
+    showPage = function(page, opts){
+      adminOpen = false;
+      var pa = document.getElementById("page-admin");
+      if(pa) pa.hidden = true;
+      stopAdminAutoRefresh();
+      origShowPage(page, opts);
+      syncPage();
+    };
+    var origShowView = showView;
+    showView = function(name){ origShowView(name); syncPage(); };
+
+    var origRenderTrain = renderTrain;
+    renderTrain = function(){
+      origRenderTrain();
+      try{
+        if(typeof train !== "undefined" && train &&
+           train.idx >= train.qs.length && train.done > 0 &&
+           !train._attemptLogged){
+          train._attemptLogged = true;
+          logAttempt(/أخطاء/.test(train.title || "") ? "mistakes" : "train",
+                     train.done, train.right);
+        }
+      }catch(e){}
+    };
+
+    var origFinishExam = finishExam;
+    finishExam = function(timeUp){
+      origFinishExam(timeUp);
+      try{
+        if(typeof exam !== "undefined" && exam && exam.finished &&
+           !exam._attemptLogged){
+          exam._attemptLogged = true;
+          var right = 0;
+          exam.qs.forEach(function(q, i){
+            if(exam.answers[i] !== null &&
+               exam.answers[i] === correctDisplay(q, exam.orders[i])) right++;
+          });
+          logAttempt("exam", exam.qs.length, right);
+        }
+      }catch(e){}
+    };
+
+    var origRenderCoopQuestion = renderCoopQuestion;
+    renderCoopQuestion = function(){
+      try{ if(typeof coop !== "undefined" && coop) coop._attemptLogged = false; }
+      catch(e){}
+      origRenderCoopQuestion();
+    };
+    var origRenderCoopResults = renderCoopResults;
+    renderCoopResults = function(){
+      origRenderCoopResults();
+      try{
+        if(typeof coop !== "undefined" && coop && coop.phase === "finished" &&
+           coop.history && coop.history.length && !coop._attemptLogged){
+          coop._attemptLogged = true;
+          var mine = (typeof me === "function") ? me() : null;
+          logAttempt("coop", coop.questions.length, mine ? mine.score : 0);
+        }
+      }catch(e){}
+    };
+
+    var origMyDisplayName = myDisplayName;
+    myDisplayName = function(inputId, fallback){
+      var v = origMyDisplayName(inputId, fallback);
+      syncPage();
+      return v;
+    };
+  }catch(e){}
+
+  /* ================================================================
+     لوحة الأدمن
+  ================================================================ */
+  var adm = {page:0, search:"", visitsCount:0, timer:null, loggedIn:false};
+
+  function fmtDate(iso){
+    if(!iso) return "—";
+    var d = new Date(iso);
+    if(isNaN(d)) return "—";
+    try{
+      return d.toLocaleString("ar-EG-u-nu-latn",
+        {day:"numeric", month:"short", hour:"numeric", minute:"2-digit"});
+    }catch(e){ return d.toLocaleString(); }
+  }
+  function fmtDur(ms){
+    if(!(ms > 0)) return "أقل من دقيقة";
+    var m = Math.round(ms / 60000);
+    if(m < 1) return "أقل من دقيقة";
+    if(m < 60) return m + (m === 1 ? " دقيقة" : m === 2 ? " دقيقتين" : " دقيقة");
+    var h = Math.floor(m / 60), r = m % 60;
+    return h + (h === 1 ? " ساعة" : h === 2 ? " ساعتين" : " ساعات") +
+           (r ? " و" + r + " دقيقة" : "");
+  }
+  function startOfToday(){ var d = new Date(); d.setHours(0,0,0,0); return d; }
+
+  function openAdmin(){
+    adminOpen = true;
+    document.getElementById("page-home").hidden = true;
+    document.getElementById("page-subject").hidden = true;
+    document.getElementById("page-admin").hidden = false;
+    if(typeof setActiveNav === "function") setActiveNav("");
+    window.scrollTo({top:0, behavior:"instant"});
+    syncPage();
+    renderAdmin();
+  }
+  function closeAdmin(){
+    try{ location.hash = ""; }catch(e){}
+    if(typeof showPage === "function") showPage("home");
+  }
+  var adminLink = document.getElementById("adminLink");
+  if(adminLink) adminLink.addEventListener("click", function(){
+    try{ location.hash = "admin"; }catch(e){}
+    openAdmin();
+  });
+  window.addEventListener("hashchange", function(){
+    if(location.hash === "#admin" && !adminOpen) openAdmin();
+  });
+
+  function adminShell(inner){
+    return '<div class="adm-head"><h1>لوحة الأدمن</h1>'
+      + '<span class="spacer"></span>'
+      + (adm.loggedIn
+          ? '<button class="btn" type="button" id="admRefresh">حدّث البيانات</button>'
+            + '<button class="btn danger" type="button" id="admLogout">خروج</button>'
+          : '')
+      + '<button class="btn" type="button" id="admBack">ارجع للموقع</button>'
+      + '</div>' + inner;
+  }
+  function bindShell(){
+    var back = document.getElementById("admBack");
+    if(back) back.addEventListener("click", closeAdmin);
+    var out = document.getElementById("admLogout");
+    if(out) out.addEventListener("click", function(){
+      stopAdminAutoRefresh();
+      adm.loggedIn = false;
+      try{ sbAdmin.auth.signOut().then(renderAdmin, renderAdmin); }
+      catch(e){ renderAdmin(); }
+    });
+    var ref = document.getElementById("admRefresh");
+    if(ref) ref.addEventListener("click", function(){ loadDashboard(); });
+  }
+
+  function renderAdmin(){
+    var area = document.getElementById("adminArea");
+    if(!area) return;
+    if(!sbAdmin){
+      adm.loggedIn = false;
+      area.innerHTML = adminShell(
+        '<div class="notice err">مش قادر أوصل بخدمة البيانات دلوقتي — '
+        + 'اتأكد من النت وجرّب تاني. الموقع نفسه شغّال عادي.</div>');
+      bindShell();
+      return;
+    }
+    sbAdmin.auth.getSession().then(function(res){
+      var session = res && res.data ? res.data.session : null;
+      if(session){ adm.loggedIn = true; renderDashboard(); }
+      else { adm.loggedIn = false; renderLogin(); }
+    }, function(){ adm.loggedIn = false; renderLogin(); });
+  }
+
+  function renderLogin(msg){
+    var area = document.getElementById("adminArea");
+    area.innerHTML = adminShell(
+      '<div class="card adm-login"><h1>دخول الأدمن</h1>'
+      + '<p class="muted" style="margin:0">سجّل دخولك عشان تشوف مين فاتح '
+      + 'دلوقتي وسجل الزيارات والإحصائيات.</p>'
+      + (msg ? '<div class="notice err">' + esc(msg) + '</div>' : '')
+      + '<form class="adm-form" id="admLoginForm">'
+      + '<div class="field"><label for="admEmail">الإيميل</label>'
+      + '<input id="admEmail" type="email" autocomplete="username" required dir="ltr"></div>'
+      + '<div class="field"><label for="admPass">كلمة المرور</label>'
+      + '<input id="admPass" type="password" autocomplete="current-password" required dir="ltr"></div>'
+      + '<button class="btn primary big" type="submit" id="admLoginBtn">ادخل اللوحة</button>'
+      + '</form></div>');
+    bindShell();
+    document.getElementById("admLoginForm").addEventListener("submit", function(ev){
+      ev.preventDefault();
+      var btn = document.getElementById("admLoginBtn");
+      btn.disabled = true; btn.textContent = "بنفتح اللوحة…";
+      var email = document.getElementById("admEmail").value.trim();
+      var pass = document.getElementById("admPass").value;
+      sbAdmin.auth.signInWithPassword({email:email, password:pass})
+        .then(function(res){
+          if(res.error){
+            renderLogin("بيانات الدخول مش مظبوطة — راجع الإيميل وكلمة المرور وجرّب تاني.");
+          } else {
+            adm.loggedIn = true;
+            renderDashboard();
+          }
+        }, function(){
+          renderLogin("حصلت مشكلة في الاتصال — جرّب تاني كمان شوية.");
+        });
+    });
+  }
+
+  function renderDashboard(){
+    var area = document.getElementById("adminArea");
+    area.innerHTML = adminShell(
+      '<div class="adm-stats" id="admStats"></div>'
+
+      + '<section class="adm-sec card"><h2>فاتحين دلوقتي '
+      + '<span class="muted" id="admOnlineCount"></span></h2>'
+      + '<p class="muted small" style="margin:0">اللي آخر ظهور ليهم من أقل من دقيقتين ونص — القائمة بتتحدّث كل 30 ثانية.</p>'
+      + '<div class="adm-rows" id="admOnline"></div></section>'
+
+      + '<section class="adm-sec card"><h2>سجل الزيارات من البداية</h2>'
+      + '<div class="adm-tools">'
+      + '<div class="field"><label for="admSearch">دوّر بالاسم أو الكود</label>'
+      + '<input id="admSearch" type="search" placeholder="اكتب اسم أو كود…" autocomplete="off"></div>'
+      + '<button class="btn" type="button" id="admExportVisits">صدّر CSV</button>'
+      + '</div>'
+      + '<div class="adm-rows" id="admVisits"><p class="adm-empty">بنحمّل السجل…</p></div>'
+      + '<div class="adm-pager">'
+      + '<button class="btn" type="button" id="admPrev">اللي قبلها</button>'
+      + '<span class="muted" id="admPageInfo"></span>'
+      + '<button class="btn" type="button" id="admNext">اللي بعدها</button>'
+      + '</div></section>'
+
+      + '<section class="adm-sec card"><h2>آخر المحاولات</h2>'
+      + '<div class="adm-tools">'
+      + '<button class="btn" type="button" id="admExportAttempts">صدّر المحاولات CSV</button>'
+      + '</div>'
+      + '<div class="adm-rows" id="admAttempts"><p class="adm-empty">بنحمّل المحاولات…</p></div>'
+      + '</section>');
+    bindShell();
+    renderOnline();
+
+    var searchTimer = null;
+    document.getElementById("admSearch").addEventListener("input", function(ev){
+      clearTimeout(searchTimer);
+      var v = ev.target.value;
+      searchTimer = setTimeout(function(){
+        adm.search = v.trim(); adm.page = 0; loadVisits();
+      }, 400);
+    });
+    document.getElementById("admPrev").addEventListener("click", function(){
+      if(adm.page > 0){ adm.page--; loadVisits(); }
+    });
+    document.getElementById("admNext").addEventListener("click", function(){
+      if((adm.page + 1) * PAGE_SIZE < adm.visitsCount){ adm.page++; loadVisits(); }
+    });
+    document.getElementById("admExportVisits").addEventListener("click", exportVisits);
+    document.getElementById("admExportAttempts").addEventListener("click", exportAttempts);
+
+    loadDashboard();
+    stopAdminAutoRefresh();
+    adm.timer = setInterval(function(){
+      if(adminOpen && adm.loggedIn) loadDashboard(true);
+    }, 30000);
+  }
+  function stopAdminAutoRefresh(){
+    if(adm.timer){ clearInterval(adm.timer); adm.timer = null; }
+  }
+  function loadDashboard(quiet){
+    loadStats();
+    renderOnline();
+    loadVisits(quiet);
+    loadAttempts(quiet);
+  }
+
+  /* ---------- فاتحين دلوقتي (من آخر ظهور في القاعدة) ---------- */
+  function renderOnline(){
+    var box = document.getElementById("admOnline");
+    if(!box || !adminOpen || !adm.loggedIn || !sbAdmin) return;
+    var since = new Date(Date.now() - 150000).toISOString();
+    sbAdmin.from("visits")
+      .select("visitor_id,name,student_code,page,started_at,last_seen_at")
+      .gte("last_seen_at", since)
+      .order("started_at", {ascending:false}).limit(100)
+      .then(function(res){
+        var box2 = document.getElementById("admOnline");
+        if(!box2) return;
+        var seen = {}, people = [];
+        (res.data || []).forEach(function(v){
+          if(seen[v.visitor_id]) return;
+          seen[v.visitor_id] = true;
+          people.push(v);
+        });
+        people.sort(function(a, b){
+          return new Date(a.started_at) - new Date(b.started_at);
+        });
+        var countEl = document.getElementById("admOnlineCount");
+        if(countEl) countEl.textContent = "(" + people.length + ")";
+        if(res.error){
+          box2.innerHTML = '<p class="adm-empty">مش قادر أجيب اللي فاتحين دلوقتي — '
+            + 'جرّب تحديث البيانات.</p>';
+          return;
+        }
+        if(!people.length){
+          box2.innerHTML = '<p class="adm-empty">مفيش حد ظاهر فاتح الموقع في '
+            + 'آخر دقيقتين ونص.</p>';
+          return;
+        }
+        box2.innerHTML = people.map(function(p){
+          return '<div class="adm-row"><span class="adm-dot" aria-hidden="true"></span>'
+            + '<span class="who"><b>' + esc(p.name || "زائر من غير اسم") + '</b>'
+            + (p.student_code
+                ? '<span class="muted small">كود: ' + esc(p.student_code) + '</span>' : '')
+            + '</span>'
+            + '<span class="meta"><span class="k">فاتح</span><b>'
+            + esc(p.page || "—") + '</b></span>'
+            + '<span class="meta"><span class="k">منذ</span><b>'
+            + fmtDur(Date.now() - new Date(p.started_at)) + '</b></span>'
+            + '</div>';
+        }).join("");
+      }, function(){});
+  }
+
+  /* ---------- إحصائيات ---------- */
+  function countQuery(table, build){
+    var q = sbAdmin.from(table).select("id", {count:"exact", head:true});
+    if(build) q = build(q);
+    return q.then(function(res){ return res.count || 0; },
+                  function(){ return 0; });
+  }
+  function loadStats(){
+    var box = document.getElementById("admStats");
+    if(!box || !sbAdmin) return;
+    var today = startOfToday().toISOString();
+    var week = new Date(Date.now() - 7 * 86400000).toISOString();
+    Promise.all([
+      countQuery("visits", function(q){ return q.gte("started_at", today); }),
+      countQuery("visits", function(q){ return q.gte("started_at", week); }),
+      countQuery("visits"),
+      countQuery("attempts", function(q){ return q.gte("created_at", today); }),
+      sbAdmin.from("visits").select("visitor_id")
+        .order("started_at", {ascending:false}).limit(3000)
+        .then(function(res){ return res.data || []; }, function(){ return []; }),
+      sbAdmin.from("attempts").select("subject,mode,total,correct")
+        .order("created_at", {ascending:false}).limit(1000)
+        .then(function(res){ return res.data || []; }, function(){ return []; })
+    ]).then(function(r){
+      var box2 = document.getElementById("admStats");
+      if(!box2) return;
+      var uniq = {};
+      r[4].forEach(function(v){ uniq[v.visitor_id] = true; });
+      var tot = 0, cor = 0, modes = {}, subjects = {};
+      r[5].forEach(function(a){
+        tot += a.total || 0; cor += a.correct || 0;
+        if(a.mode) modes[a.mode] = (modes[a.mode] || 0) + 1;
+        if(a.subject) subjects[a.subject] = (subjects[a.subject] || 0) + 1;
+      });
+      var top = function(obj){
+        var best = null;
+        Object.keys(obj).forEach(function(k){
+          if(!best || obj[k] > obj[best]) best = k;
+        });
+        return best;
+      };
+      var topMode = top(modes), topSubject = top(subjects);
+      var stat = function(num, lbl){
+        return '<div class="adm-stat"><div class="num">' + esc(num) + '</div>'
+          + '<div class="lbl">' + esc(lbl) + '</div></div>';
+      };
+      box2.innerHTML =
+          stat(r[0], "زيارات النهاردة")
+        + stat(r[1], "زيارات آخر 7 أيام")
+        + stat(r[2], "كل الزيارات من البداية")
+        + stat(Object.keys(uniq).length +
+               (r[4].length >= 3000 ? "+" : ""), "زائر مختلف")
+        + stat(r[3], "محاولات النهاردة")
+        + stat(tot ? Math.round(cor / tot * 100) + "%" : "—",
+               "متوسط نسبة الصح")
+        + stat(topMode ? (MODE_LABEL[topMode] || topMode) : "—",
+               "أكتر وضع بيتلعب")
+        + stat(topSubject || "—", "أكتر مادة بتتذاكر");
+    }, function(){});
+  }
+
+  /* ---------- سجل الزيارات ---------- */
+  function visitsQuery(){
+    var q = sbAdmin.from("visits")
+      .select("id,visitor_id,name,student_code,page,started_at,last_seen_at",
+              {count:"exact"})
+      .order("started_at", {ascending:false});
+    if(adm.search){
+      var term = adm.search.replace(/[,()%*\\]/g, " ").trim();
+      if(term)
+        q = q.or("name.ilike.%" + term + "%,student_code.ilike.%" + term + "%");
+    }
+    return q;
+  }
+  function loadVisits(quiet){
+    var box = document.getElementById("admVisits");
+    if(!box || !sbAdmin) return;
+    if(!quiet) box.innerHTML = '<p class="adm-empty">بنحمّل السجل…</p>';
+    visitsQuery()
+      .range(adm.page * PAGE_SIZE, adm.page * PAGE_SIZE + PAGE_SIZE - 1)
+      .then(function(res){
+        var box2 = document.getElementById("admVisits");
+        if(!box2) return;
+        if(res.error){
+          box2.innerHTML = '<p class="adm-empty">مش قادر أجيب السجل دلوقتي — '
+            + 'جرّب تحديث البيانات.</p>';
+          return;
+        }
+        adm.visitsCount = res.count || 0;
+        var rows = res.data || [];
+        box2.innerHTML = rows.length ? rows.map(function(v){
+          var dur = fmtDur(new Date(v.last_seen_at) - new Date(v.started_at));
+          return '<div class="adm-row">'
+            + '<span class="who"><b>' + esc(v.name || "زائر من غير اسم") + '</b>'
+            + (v.student_code
+                ? '<span class="muted small">كود: ' + esc(v.student_code) + '</span>'
+                : '<span class="muted small">من غير كود</span>')
+            + '</span>'
+            + '<span class="meta"><span class="k">بدأ</span><b>'
+            + fmtDate(v.started_at) + '</b></span>'
+            + '<span class="meta"><span class="k">آخر ظهور</span><b>'
+            + fmtDate(v.last_seen_at) + '</b></span>'
+            + '<span class="meta"><span class="k">المدة</span><b>'
+            + dur + '</b></span>'
+            + '<span class="meta"><span class="k">آخر صفحة</span><b>'
+            + esc(v.page || "—") + '</b></span>'
+            + '<button class="adm-del" type="button" data-del-visit="' + v.id
+            + '">احذف</button></div>';
+        }).join("")
+          : '<p class="adm-empty">مفيش زيارات مطابقة لبحثك لسه.</p>';
+        bindDelete(box2, "data-del-visit", "visits");
+        var info = document.getElementById("admPageInfo");
+        if(info){
+          var pages = Math.max(1, Math.ceil(adm.visitsCount / PAGE_SIZE));
+          info.textContent = "صفحة " + (adm.page + 1) + " من " + pages
+            + " · " + adm.visitsCount + " زيارة";
+        }
+        var prev = document.getElementById("admPrev");
+        var next = document.getElementById("admNext");
+        if(prev) prev.disabled = adm.page === 0;
+        if(next) next.disabled = (adm.page + 1) * PAGE_SIZE >= adm.visitsCount;
+      }, function(){});
+  }
+
+  /* ---------- آخر المحاولات ---------- */
+  function loadAttempts(quiet){
+    var box = document.getElementById("admAttempts");
+    if(!box || !sbAdmin) return;
+    if(!quiet) box.innerHTML = '<p class="adm-empty">بنحمّل المحاولات…</p>';
+    sbAdmin.from("attempts")
+      .select("id,name,student_code,subject,mode,total,correct,created_at")
+      .order("created_at", {ascending:false}).limit(PAGE_SIZE)
+      .then(function(res){
+        var box2 = document.getElementById("admAttempts");
+        if(!box2) return;
+        if(res.error){
+          box2.innerHTML = '<p class="adm-empty">مش قادر أجيب المحاولات دلوقتي.</p>';
+          return;
+        }
+        var rows = res.data || [];
+        box2.innerHTML = rows.length ? rows.map(function(a){
+          var pct = a.total ? Math.round(a.correct / a.total * 100) : 0;
+          return '<div class="adm-row">'
+            + '<span class="who"><b>' + esc(a.name || "زائر من غير اسم") + '</b>'
+            + (a.student_code
+                ? '<span class="muted small">كود: ' + esc(a.student_code) + '</span>' : '')
+            + '</span>'
+            + '<span class="meta"><span class="k">المادة</span><b>'
+            + esc(a.subject || "—") + '</b></span>'
+            + '<span class="meta"><span class="k">الوضع</span><b>'
+            + esc(MODE_LABEL[a.mode] || a.mode || "—") + '</b></span>'
+            + '<span class="meta"><span class="k">النتيجة</span><b>'
+            + (a.correct || 0) + " من " + (a.total || 0) + " · " + pct + "%</b></span>"
+            + '<span class="meta"><span class="k">امتى</span><b>'
+            + fmtDate(a.created_at) + '</b></span>'
+            + '<button class="adm-del" type="button" data-del-attempt="' + a.id
+            + '">احذف</button></div>';
+        }).join("")
+          : '<p class="adm-empty">لسه مفيش محاولات متسجلة — أول ما حد يخلّص '
+            + 'تدريب أو امتحان أو تحدّي هتظهر هنا.</p>';
+        bindDelete(box2, "data-del-attempt", "attempts");
+      }, function(){});
+  }
+
+  /* ---------- حذف بتأكيد على خطوتين ---------- */
+  function bindDelete(box, attr, table){
+    box.querySelectorAll("[" + attr + "]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        if(!btn.classList.contains("confirm")){
+          btn.classList.add("confirm");
+          btn.textContent = "متأكد؟ دوس تاني";
+          setTimeout(function(){
+            btn.classList.remove("confirm");
+            btn.textContent = "احذف";
+          }, 3500);
+          return;
+        }
+        btn.disabled = true; btn.textContent = "بنحذف…";
+        sbAdmin.from(table).delete().eq("id", btn.getAttribute(attr))
+          .then(function(res){
+            if(res.error){
+              btn.disabled = false;
+              btn.classList.remove("confirm");
+              btn.textContent = "ما اتحذفش — جرّب تاني";
+            } else {
+              loadDashboard(true);
+            }
+          }, function(){
+            btn.disabled = false;
+            btn.textContent = "ما اتحذفش — جرّب تاني";
+          });
+      });
+    });
+  }
+
+  /* ---------- تصدير CSV ---------- */
+  function downloadCsv(filename, header, rows){
+    var cell = function(v){
+      return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+    };
+    var csv = "﻿" + [header].concat(rows)
+      .map(function(r){ return r.map(cell).join(","); }).join("\r\n");
+    var blob = new Blob([csv], {type:"text/csv;charset=utf-8"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){
+      URL.revokeObjectURL(a.href); a.remove();
+    }, 500);
+  }
+  function exportVisits(){
+    visitsQuery().limit(1000).then(function(res){
+      var rows = (res.data || []).map(function(v){
+        return [v.name || "", v.student_code || "", v.page || "",
+                v.started_at || "", v.last_seen_at || "",
+                fmtDur(new Date(v.last_seen_at) - new Date(v.started_at)),
+                v.visitor_id || ""];
+      });
+      downloadCsv("visits.csv",
+        ["الاسم","الكود","آخر صفحة","بدأ","آخر ظهور","المدة","معرّف الزائر"],
+        rows);
+    }, function(){});
+  }
+  function exportAttempts(){
+    sbAdmin.from("attempts")
+      .select("name,student_code,subject,mode,total,correct,created_at,visitor_id")
+      .order("created_at", {ascending:false}).limit(1000)
+      .then(function(res){
+        var rows = (res.data || []).map(function(a){
+          return [a.name || "", a.student_code || "", a.subject || "",
+                  MODE_LABEL[a.mode] || a.mode || "",
+                  a.correct || 0, a.total || 0,
+                  a.total ? Math.round(a.correct / a.total * 100) + "%" : "",
+                  a.created_at || "", a.visitor_id || ""];
+        });
+        downloadCsv("attempts.csv",
+          ["الاسم","الكود","المادة","الوضع","صح","الكل","النسبة","امتى","معرّف الزائر"],
+          rows);
+      }, function(){});
+  }
+
+  /* فتح اللوحة مباشرة لو الرابط فيه #admin */
+  if(location.hash === "#admin") openAdmin();
+})();
+</script>
 </body>
 </html>
