@@ -4,296 +4,802 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="بنك أسئلة البنية التحتية لتكنولوجيا المعلومات: تدريب وامتحان تجريبي وتحدي تعاوني مع صديق — 350 سؤالًا بأسلوب المحاضرات والمعامل والمراجعة.">
-<link rel="icon" href="data:,">
-<title>أسئلة البنية التحتية — تحدي الأصدقاء</title>
+<meta name="description" content="منصة المذاكرة: بنوك أسئلة تفاعلية لموادك الدراسية — تدريب بتصحيح فوري وشرح، امتحان تجريبي بمؤقّت، مراجعة أخطاء، وتحدي أصدقاء لحظي لأي عدد من اللاعبين. المادة الحالية: البنية التحتية لتكنولوجيا المعلومات، 350 سؤالًا.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230b6b74'/%3E%3Cstop offset='1' stop-color='%233b4bb5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23g)'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M32 14 12 24l20 10 20-10-20-10Z'/%3E%3Cpath d='m12 36 20 10 20-10'/%3E%3C/g%3E%3C/svg%3E">
+<title>منصة المذاكرة — أسئلة وتدريب وتحدي أصدقاء</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
 :root{
-  --bg:#eef1f7; --surface:#ffffff; --surface2:#f4f7fc; --ink:#16233c; --muted:#5b6b87;
-  --line:#dbe2ef; --brand:#0e5f6e; --brand-ink:#ffffff; --brand-soft:#e0f2f4;
-  --accent:#d97706; --accent-soft:#fdf0dc; --good:#15803d; --good-soft:#e2f5e8;
-  --bad:#c22727; --bad-soft:#fde7e7; --peer:#6d4fc2; --peer-soft:#ece7fb;
-  --shadow:0 10px 30px rgba(18,38,76,.10); --radius:16px;
+  color-scheme:light;
+  --bg:#edf1f8; --bg2:#e3eaf6; --surface:#ffffff; --surface2:#f3f6fc; --surface3:#eaf0fa;
+  --ink:#101c33; --muted:#4d5f7d; --faint:#71839f; --line:#d8e1f0; --line2:#c3d2e8;
+  --brand:#0b6b74; --brand2:#0e8a94; --brand-ink:#ffffff; --brand-soft:#dff2f3;
+  --indigo:#3b4bb5; --indigo-soft:#e4e8fb;
+  --accent:#b45309; --accent2:#d97706; --accent-soft:#fdf0dc;
+  --good:#137a3a; --good-soft:#e0f4e7;
+  --bad:#be2626; --bad-soft:#fde8e8;
+  --peer:#6d4fc2; --peer-soft:#ece7fb;
+  --grad:linear-gradient(120deg,#0b6b74 0%,#0e8a94 45%,#3b4bb5 110%);
+  --grad-warm:linear-gradient(120deg,#d97706,#e8a33d);
+  --shadow:0 14px 36px rgba(16,38,80,.10),0 2px 8px rgba(16,38,80,.06);
+  --shadow-sm:0 6px 18px rgba(16,38,80,.08);
+  --radius:18px; --topbar-h:64px;
 }
 html[data-theme="dark"]{
-  --bg:#0c1322; --surface:#151f33; --surface2:#1a2740; --ink:#e8eef9; --muted:#9db0cc;
-  --line:#2a3a59; --brand:#2aa7ba; --brand-ink:#06222a; --brand-soft:#12333d;
-  --accent:#f2a93b; --accent-soft:#3a2c12; --good:#4cc38a; --good-soft:#123527;
-  --bad:#ff8585; --bad-soft:#3d1a1a; --peer:#b79cff; --peer-soft:#2a2150;
-  --shadow:0 10px 30px rgba(0,0,0,.35);
+  color-scheme:dark;
+  --bg:#0a1120; --bg2:#0d1628; --surface:#131e33; --surface2:#182642; --surface3:#1e3052;
+  --ink:#e9effa; --muted:#a7b8d4; --faint:#8298ba; --line:#27395c; --line2:#33497a;
+  --brand:#2fb3c0; --brand2:#3fc6d4; --brand-ink:#052a2e; --brand-soft:#123a40;
+  --indigo:#93a5f5; --indigo-soft:#232c55;
+  --accent:#f2a93b; --accent2:#f6bc63; --accent-soft:#3d2d10;
+  --good:#4cc38a; --good-soft:#123527;
+  --bad:#ff8f8f; --bad-soft:#3d1a1a;
+  --peer:#bfa9ff; --peer-soft:#2c2154;
+  --grad:linear-gradient(120deg,#0e7c86 0%,#1493a2 45%,#4a5cc9 110%);
+  --shadow:0 14px 36px rgba(0,0,0,.42),0 2px 8px rgba(0,0,0,.3);
+  --shadow-sm:0 6px 18px rgba(0,0,0,.35);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);
+body{margin:0;color:var(--ink);line-height:1.65;
   font-family:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;
-  line-height:1.65;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  background:
+    radial-gradient(900px 480px at 85% -120px,rgba(14,138,148,.14),transparent 60%),
+    radial-gradient(800px 460px at 5% -80px,rgba(59,75,181,.12),transparent 60%),
+    linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
+  background-attachment:fixed;min-height:100vh;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+h1,h2,h3,.display{font-family:"Cairo","IBM Plex Sans Arabic",system-ui,sans-serif}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;min-height:44px}
-.wrap{max-width:1000px;margin:0 auto;padding:18px 16px 56px}
-
-/* ---------- hero ---------- */
-.hero{background:var(--surface);border:1px solid var(--line);border-radius:20px;
-  box-shadow:var(--shadow);padding:22px 22px 18px;position:relative;overflow:hidden}
-.hero::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:6px;background:var(--brand)}
-.hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.hero h1{margin:0;font-size:clamp(1.35rem,4.5vw,2rem);font-weight:700;line-height:1.35}
-.hero p{margin:6px 0 0;color:var(--muted);max-width:62ch}
-.theme-btn{flex:none;border:1px solid var(--line);background:var(--surface2);border-radius:999px;
-  padding:6px 14px;font-weight:600;font-size:.9rem}
-.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.stat{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:6px 14px;font-size:.92rem}
-.stat b{font-size:1.05rem}
-.stat.hot{background:var(--accent-soft);border-color:transparent;color:var(--accent);font-weight:700}
-.progress-line{margin-top:14px}
-.progress-line .lbl{display:flex;justify-content:space-between;font-size:.88rem;color:var(--muted);margin-bottom:5px}
-.bar{height:10px;background:var(--surface2);border:1px solid var(--line);border-radius:999px;overflow:hidden}
-.bar>i{display:block;height:100%;background:var(--brand);border-radius:999px;transition:width .4s ease}
-
-/* ---------- tabs ---------- */
-.tabs{display:flex;gap:8px;margin:18px 0;flex-wrap:wrap}
-.tab{flex:1 1 140px;border:1px solid var(--line);background:var(--surface);border-radius:14px;
-  padding:10px 8px;font-weight:700;font-size:1rem;display:flex;align-items:center;justify-content:center;gap:8px}
-.tab .badge{background:var(--bad-soft);color:var(--bad);border-radius:999px;padding:0 9px;font-size:.85rem}
-.tab.active{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
-.tab.active .badge{background:rgba(255,255,255,.25);color:inherit}
-.tab.coop-tab{border-color:var(--accent);color:var(--accent)}
-.tab.coop-tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
-html[data-theme="dark"] .tab.coop-tab.active{color:#2a1c04}
-
-/* ---------- generic cards / controls ---------- */
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
-  box-shadow:var(--shadow);padding:20px;margin-bottom:16px}
-.card h2{margin:0 0 6px;font-size:1.2rem}
-.card h3{margin:0 0 6px;font-size:1.05rem}
+:focus-visible{outline:3px solid var(--brand2);outline-offset:2px;border-radius:8px}
+[hidden]{display:none!important}
+.skip{position:absolute;inset-inline-start:16px;top:-60px;z-index:200;background:var(--brand);
+  color:var(--brand-ink);padding:10px 18px;border-radius:0 0 12px 12px;font-weight:700;transition:top .2s}
+.skip:focus{top:0}
+.wrap{max-width:1120px;margin:0 auto;padding:26px 18px 64px}
 .muted{color:var(--muted)} .small{font-size:.9rem}
-.btn{border:1px solid var(--line);background:var(--surface2);border-radius:12px;
-  padding:9px 20px;font-weight:700;font-size:1rem;display:inline-flex;align-items:center;gap:8px;justify-content:center}
-.btn.primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
-.btn.accent{background:var(--accent);color:#fff;border-color:var(--accent)}
+.ok-txt{color:var(--good);font-weight:700}.bad-txt{color:var(--bad);font-weight:700}
+
+/* ---------- topbar ---------- */
+.topbar{position:sticky;top:0;z-index:100;height:var(--topbar-h);
+  background:color-mix(in srgb,var(--surface) 88%,transparent);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1120px;margin:0 auto;height:100%;padding:0 18px;
+  display:flex;align-items:center;gap:18px}
+.brand{display:flex;align-items:center;gap:11px;background:none;border:0;padding:4px 2px;text-align:start}
+.brand .mark{flex:none;width:42px;height:42px;border-radius:13px;background:var(--grad);
+  display:grid;place-items:center;box-shadow:0 8px 18px rgba(11,107,116,.35)}
+.brand .bname{font-family:"Cairo",sans-serif;font-weight:800;font-size:1.18rem;line-height:1.15}
+.brand .bsub{font-size:.74rem;color:var(--muted);font-weight:600;line-height:1.2}
+.topnav{display:flex;gap:4px;margin-inline-start:8px}
+.topnav button{background:none;border:0;border-radius:999px;padding:8px 16px;font-weight:700;
+  color:var(--muted);min-height:40px}
+.topnav button:hover{color:var(--ink);background:var(--surface2)}
+.topnav button.active{color:var(--brand);background:var(--brand-soft)}
+.topbar-actions{margin-inline-start:auto;display:flex;align-items:center;gap:10px}
+.theme-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);
+  background:var(--surface2);border-radius:999px;padding:7px 15px;font-weight:700;font-size:.9rem;min-height:42px}
+.theme-btn svg{flex:none}
+
+/* ---------- buttons / cards ---------- */
+.btn{border:1px solid var(--line);background:var(--surface2);border-radius:13px;
+  padding:9px 20px;font-weight:700;font-size:1rem;display:inline-flex;align-items:center;
+  gap:8px;justify-content:center;text-decoration:none;transition:transform .15s,box-shadow .15s,background .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.primary{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 10px 22px rgba(11,107,116,.30)}
+.btn.accent{background:var(--grad-warm);color:#fff;border-color:transparent;box-shadow:0 10px 22px rgba(217,119,6,.30)}
 html[data-theme="dark"] .btn.accent{color:#2a1c04}
+.btn.ghost{background:var(--surface);border-color:var(--line2)}
 .btn.danger{background:var(--bad-soft);color:var(--bad);border-color:transparent}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.btn.big{font-size:1.08rem;padding:12px 26px;border-radius:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.big{font-size:1.07rem;padding:13px 28px;border-radius:15px}
 .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .btn-row .btn{flex:1 1 160px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow-sm);padding:22px;margin-bottom:16px}
+.card h2{margin:0 0 6px;font-size:1.28rem;font-weight:800}
+.card h3{margin:0 0 6px;font-size:1.08rem;font-weight:800}
 .field{display:flex;flex-direction:column;gap:5px}
-.field label{font-weight:600;font-size:.92rem;color:var(--muted)}
-.field select,.field input{border:1px solid var(--line);background:var(--surface2);border-radius:12px;
-  padding:10px 12px;min-height:46px;font-size:1rem;width:100%}
-.field input:focus,.field select:focus{outline:2px solid var(--brand);outline-offset:1px}
+.field label{font-weight:700;font-size:.92rem;color:var(--muted)}
+.field select,.field input{border:1.5px solid var(--line);background:var(--surface2);border-radius:13px;
+  padding:10px 13px;min-height:48px;font-size:1rem;width:100%}
+.field input:focus,.field select:focus{outline:2px solid var(--brand2);outline-offset:1px;border-color:transparent}
 .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.chip{border:1px solid var(--line);background:var(--surface2);border-radius:999px;padding:7px 16px;font-weight:600;min-height:40px}
-.chip.active{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
-.notice{border-radius:12px;padding:12px 16px;margin:12px 0;font-weight:600}
+.chip{border:1.5px solid var(--line);background:var(--surface2);border-radius:999px;
+  padding:7px 17px;font-weight:700;min-height:42px;transition:background .15s,border-color .15s}
+.chip:hover{border-color:var(--brand2)}
+.chip.active{background:var(--grad);color:#fff;border-color:transparent}
+.notice{border-radius:13px;padding:12px 16px;margin:12px 0;font-weight:600}
 .notice.warn{background:var(--accent-soft);color:var(--accent)}
 .notice.err{background:var(--bad-soft);color:var(--bad)}
 .notice.ok{background:var(--good-soft);color:var(--good)}
 .notice.info{background:var(--brand-soft);color:var(--brand)}
-[hidden]{display:none!important}
+.bar{height:10px;background:var(--surface3);border-radius:999px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--grad);border-radius:999px;transition:width .5s ease}
+.badge{background:var(--bad);color:#fff;border-radius:999px;padding:0 9px;font-size:.82rem;font-weight:800}
+
+/* ---------- page transitions ---------- */
+.page{animation:pageIn .38s ease both}
+@keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ---------- home hero ---------- */
+.hero{position:relative;overflow:hidden;border-radius:26px;color:#fff;
+  background:linear-gradient(125deg,#083f47 0%,#0b6b74 42%,#2c3d9e 100%);
+  box-shadow:0 24px 50px rgba(8,63,71,.35);padding:40px 38px 34px;margin-bottom:20px}
+.hero::before{content:"";position:absolute;inset:0;opacity:.16;
+  background-image:radial-gradient(rgba(255,255,255,.9) 1.2px,transparent 1.3px);
+  background-size:26px 26px;
+  -webkit-mask-image:linear-gradient(100deg,transparent 30%,#000 90%);
+  mask-image:linear-gradient(100deg,transparent 30%,#000 90%)}
+.hero::after{content:"";position:absolute;width:420px;height:420px;border-radius:50%;
+  border:1.5px solid rgba(255,255,255,.18);inset-inline-end:-140px;top:-180px;
+  box-shadow:0 0 0 46px rgba(255,255,255,.05),0 0 0 96px rgba(255,255,255,.04)}
+.hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:1.15fr .85fr;gap:34px;align-items:center}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:4px 15px;
+  font-weight:700;font-size:.88rem;margin-bottom:16px}
+.hero h1{margin:0;font-size:clamp(1.9rem,4.6vw,3rem);font-weight:900;line-height:1.3}
+.hero h1 .hl{color:#ffd28a}
+.hero p.lead{margin:14px 0 0;font-size:1.08rem;color:rgba(255,255,255,.88);max-width:56ch}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.hero-cta .btn{border-radius:15px}
+.btn.on-dark{background:#fff;color:#083f47;border-color:transparent;box-shadow:0 12px 26px rgba(0,0,0,.25)}
+.btn.dark-ghost{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.4)}
+.hero-points{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:20px;font-weight:600;
+  font-size:.93rem;color:rgba(255,255,255,.9)}
+.hero-points span{display:inline-flex;align-items:center;gap:7px}
+.hero-points svg{flex:none}
+/* hero visual: live-feeling question card */
+.hero-visual{position:relative;padding:14px 0 30px}
+.mock{background:rgba(255,255,255,.97);color:#101c33;border-radius:20px;padding:20px;
+  box-shadow:0 26px 50px rgba(0,0,0,.32);transform:rotate(-1.2deg)}
+.mock .m-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.mock .m-tag{background:#dff2f3;color:#0b6b74;border-radius:999px;padding:2px 12px;font-weight:800;font-size:.8rem}
+.mock .m-count{color:#71839f;font-weight:700;font-size:.85rem}
+.mock .m-q{font-weight:800;font-size:1.06rem;line-height:1.6;margin:0 0 14px}
+.mock .m-opt{display:flex;align-items:center;gap:10px;border:2px solid #d8e1f0;background:#f3f6fc;
+  border-radius:12px;padding:9px 13px;margin-bottom:8px;font-weight:600;font-size:.95rem}
+.mock .m-opt .l{flex:none;width:28px;height:28px;border-radius:8px;background:#fff;border:1px solid #d8e1f0;
+  display:grid;place-items:center;font-weight:800;font-size:.85rem}
+.mock .m-opt.right{border-color:#137a3a;background:#e0f4e7}
+.mock .m-opt.right .l{background:#137a3a;color:#fff;border-color:#137a3a}
+.mock .m-why{background:#fdf0dc;color:#92400e;border-radius:12px;padding:10px 13px;font-size:.9rem;font-weight:600}
+.float-chip{position:absolute;display:flex;align-items:center;gap:8px;background:var(--surface);
+  color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:9px 15px;font-weight:800;
+  font-size:.9rem;box-shadow:var(--shadow);z-index:2}
+.float-chip small{display:block;color:var(--muted);font-weight:600;font-size:.76rem;line-height:1.3}
+.float-chip.a{top:-4px;inset-inline-start:-14px}
+.float-chip.b{bottom:-2px;inset-inline-end:-8px}
+.float-chip .ic{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff}
+.ic.teal{background:var(--grad)} .ic.amber{background:var(--grad-warm)}
+
+/* ---------- home stats ---------- */
+.home-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:30px}
+.hstat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow-sm);padding:18px 20px;display:flex;align-items:center;gap:14px}
+.hstat .ic{flex:none;width:48px;height:48px;border-radius:15px;display:grid;place-items:center;color:#fff}
+.ic.indigo{background:linear-gradient(120deg,#3b4bb5,#5a6ee0)}
+.ic.violet{background:linear-gradient(120deg,#6d4fc2,#8f6fe0)}
+.hstat .num{font-family:"Cairo",sans-serif;font-size:1.65rem;font-weight:900;line-height:1.1}
+.hstat .lbl{color:var(--muted);font-weight:600;font-size:.9rem;line-height:1.35}
+
+/* ---------- sections & subjects ---------- */
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:6px 0 16px}
+.sec-head h2{margin:0;font-size:1.55rem;font-weight:900}
+.sec-head p{margin:4px 0 0;color:var(--muted)}
+.search-box{position:relative;flex:0 1 340px;min-width:min(100%,260px)}
+.search-box svg{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);color:var(--faint);pointer-events:none}
+.search-box input{width:100%;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;
+  padding:11px 44px 11px 18px;min-height:50px;font-size:1rem;box-shadow:var(--shadow-sm)}
+.search-box input:focus{outline:2px solid var(--brand2);outline-offset:1px;border-color:transparent}
+.search-results{margin:-4px 0 16px}
+.search-results .sr-title{font-weight:800;margin-bottom:8px}
+.unit-jump{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line);
+  background:var(--surface);border-radius:999px;padding:7px 15px;font-weight:700;margin:0 0 8px 8px;min-height:42px}
+.unit-jump:hover{border-color:var(--brand2);color:var(--brand)}
+.unit-jump .n{color:var(--faint);font-size:.85rem}
+.subjects{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-bottom:30px}
+.subject-card{background:var(--surface);border:1px solid var(--line);border-radius:22px;
+  box-shadow:var(--shadow-sm);overflow:hidden;display:flex;flex-direction:column;
+  transition:transform .18s,box-shadow .18s}
+.subject-card.active-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.sc-top{position:relative;padding:22px 22px 18px;color:#fff;overflow:hidden;
+  background:linear-gradient(125deg,#083f47,#0b6b74 55%,#2c3d9e)}
+.sc-top::after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;
+  border:1.5px solid rgba(255,255,255,.2);inset-inline-end:-80px;top:-110px;
+  box-shadow:0 0 0 30px rgba(255,255,255,.05)}
+.sc-status{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.16);
+  border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:2px 13px;font-weight:800;font-size:.82rem}
+.sc-status .dot{margin:0}
+.sc-top h3{margin:12px 0 4px;font-size:1.32rem;font-weight:900;line-height:1.45;position:relative;z-index:1}
+.sc-top p{margin:0;color:rgba(255,255,255,.85);font-size:.94rem;position:relative;z-index:1}
+.sc-body{padding:18px 22px 22px;display:flex;flex-direction:column;gap:14px;flex:1}
+.sc-meta{display:flex;flex-wrap:wrap;gap:8px}
+.meta-chip{background:var(--surface2);border:1px solid var(--line);border-radius:999px;
+  padding:4px 13px;font-weight:700;font-size:.88rem}
+.meta-chip.hot{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.sc-prog .lbl{display:flex;justify-content:space-between;font-size:.88rem;color:var(--muted);
+  font-weight:600;margin-bottom:6px}
+.sc-actions{display:flex;gap:10px;margin-top:auto}
+.sc-actions .btn{flex:1}
+.subject-card.soon{border-style:dashed;border-color:var(--line2);background:color-mix(in srgb,var(--surface) 65%,transparent)}
+.sc-soon-top{padding:22px 22px 6px}
+.sc-soon-top .soon-ic{width:52px;height:52px;border-radius:16px;background:var(--surface3);
+  color:var(--faint);display:grid;place-items:center;margin-bottom:14px}
+.sc-soon-top h3{margin:0 0 4px;font-size:1.2rem;font-weight:900;color:var(--muted)}
+.soon-pill{display:inline-block;background:var(--accent-soft);color:var(--accent);
+  border-radius:999px;padding:2px 13px;font-weight:800;font-size:.82rem;margin-top:8px}
+.empty-state{grid-column:1/-1;text-align:center;padding:38px 22px;color:var(--muted);
+  background:var(--surface);border:1.5px dashed var(--line2);border-radius:22px}
+.empty-state b{display:block;font-size:1.1rem;color:var(--ink);margin-bottom:4px}
+
+/* ---------- features strip ---------- */
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:8px}
+.feature{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:20px;box-shadow:var(--shadow-sm)}
+.feature .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff;margin-bottom:12px}
+.feature h3{margin:0 0 4px;font-size:1.05rem;font-weight:800}
+.feature p{margin:0;color:var(--muted);font-size:.94rem}
+
+/* ---------- subject dashboard ---------- */
+.crumbs{display:flex;align-items:center;gap:8px;color:var(--muted);font-weight:700;font-size:.92rem;margin-bottom:14px;flex-wrap:wrap}
+.crumbs button{background:none;border:0;color:var(--brand);font-weight:800;padding:4px 2px;min-height:36px}
+.dash{position:relative;overflow:hidden;border-radius:26px;color:#fff;margin-bottom:18px;
+  background:linear-gradient(125deg,#083f47 0%,#0b6b74 48%,#2c3d9e 115%);
+  box-shadow:0 22px 46px rgba(8,63,71,.32);padding:30px 32px}
+.dash::before{content:"";position:absolute;inset:0;opacity:.14;
+  background-image:radial-gradient(rgba(255,255,255,.9) 1.2px,transparent 1.3px);background-size:26px 26px;
+  -webkit-mask-image:linear-gradient(100deg,transparent 35%,#000 95%);
+  mask-image:linear-gradient(100deg,transparent 35%,#000 95%)}
+.dash-grid{position:relative;z-index:1;display:grid;grid-template-columns:1fr auto;gap:28px;align-items:center}
+.dash h1{margin:10px 0 6px;font-size:clamp(1.55rem,3.8vw,2.3rem);font-weight:900;line-height:1.4}
+.dash p{margin:0;color:rgba(255,255,255,.88);max-width:62ch}
+.dash .sc-meta{margin-top:16px}
+.dash .meta-chip{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28);color:#fff}
+.dash .meta-chip.hot{background:#ffd28a;color:#7c4a03;border-color:transparent}
+.ring-wrap{text-align:center}
+.ring{position:relative;width:132px;height:132px;margin:0 auto}
+.ring svg{transform:rotate(-90deg);width:100%;height:100%;display:block}
+.ring .track{stroke:rgba(255,255,255,.22)}
+.ring .fg{stroke:#ffd28a;stroke-linecap:round;transition:stroke-dashoffset .6s ease}
+.ring .ring-num{position:absolute;inset:0;display:grid;place-items:center;
+  font-family:"Cairo",sans-serif;font-size:1.7rem;font-weight:900}
+.ring-lbl{margin-top:8px;font-weight:700;color:rgba(255,255,255,.9);font-size:.92rem}
+.dash-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.dstat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow-sm);padding:16px 18px;text-align:center}
+.dstat .num{font-family:"Cairo",sans-serif;font-size:1.55rem;font-weight:900;line-height:1.15}
+.dstat .lbl{color:var(--muted);font-weight:600;font-size:.88rem}
+.dstat .num.amber{color:var(--accent)} .dstat .num.red{color:var(--bad)} .dstat .num.teal{color:var(--brand)}
+
+/* ---------- mode cards ---------- */
+.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.mode-card{position:relative;text-align:start;background:var(--surface);border:2px solid var(--line);
+  border-radius:20px;padding:20px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:6px;
+  transition:transform .16s,border-color .16s,box-shadow .16s;min-height:0}
+.mode-card:hover{transform:translateY(-3px);border-color:var(--line2)}
+.mode-card .ic{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;color:#fff;margin-bottom:6px}
+.mode-card h3{margin:0;font-size:1.12rem;font-weight:900;font-family:"Cairo",sans-serif}
+.mode-card p{margin:0;color:var(--muted);font-size:.92rem;line-height:1.55}
+.mode-card .go{margin-top:auto;padding-top:10px;font-weight:800;color:var(--brand);font-size:.92rem}
+.mode-card .badge{position:absolute;top:16px;inset-inline-end:16px}
+.mode-card.active{border-color:var(--brand);box-shadow:0 16px 34px rgba(11,107,116,.18)}
+.mode-card.active .go{color:var(--brand)}
+.mode-card.coop-card.active{border-color:var(--accent2);box-shadow:0 16px 34px rgba(217,119,6,.20)}
+.mode-card.coop-card .go{color:var(--accent)}
+
+/* ---------- units explorer ---------- */
+.units-card{margin-bottom:18px}
+.units-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,215px),1fr));gap:10px;margin-top:14px}
+.unit-chip{text-align:start;background:var(--surface2);border:1.5px solid var(--line);border-radius:15px;
+  padding:12px 15px;display:flex;flex-direction:column;gap:7px;transition:border-color .15s,transform .15s}
+.unit-chip:hover{border-color:var(--brand2);transform:translateY(-2px)}
+.unit-chip .u-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.unit-chip .u-name{font-weight:800}
+.unit-chip .u-count{color:var(--faint);font-weight:700;font-size:.85rem;white-space:nowrap}
+.unit-chip .bar{height:7px}
+.unit-chip .u-prog{color:var(--muted);font-size:.84rem;font-weight:600}
 
 /* ---------- question ---------- */
 .qmeta{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
-.tag{background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:2px 12px;font-size:.85rem;font-weight:600;color:var(--muted)}
+.tag{background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:2px 12px;font-size:.85rem;font-weight:700;color:var(--muted)}
 .tag.cat{background:var(--brand-soft);color:var(--brand);border-color:transparent}
 .tag.diff-hard{background:var(--bad-soft);color:var(--bad);border-color:transparent}
 .tag.diff-medium{background:var(--accent-soft);color:var(--accent);border-color:transparent}
-.qtext{font-size:clamp(1.12rem,3.4vw,1.4rem);font-weight:700;line-height:1.7;margin:0 0 18px;white-space:pre-wrap}
+.qtext{font-size:clamp(1.14rem,3.4vw,1.42rem);font-weight:800;line-height:1.7;margin:0 0 18px;white-space:pre-wrap}
 .options{display:flex;flex-direction:column;gap:10px}
-.opt{display:flex;align-items:center;gap:12px;text-align:start;width:100%;
-  border:2px solid var(--line);background:var(--surface2);border-radius:14px;padding:13px 16px;
-  font-size:1.05rem;font-weight:500;min-height:56px;transition:border-color .15s,background .15s}
-.opt .letter{flex:none;width:34px;height:34px;border-radius:10px;background:var(--surface);
-  border:1px solid var(--line);display:grid;place-items:center;font-weight:700}
-.opt:hover:not(:disabled){border-color:var(--brand)}
+.opt{display:flex;align-items:center;gap:12px;flex-wrap:wrap;text-align:start;width:100%;
+  border:2px solid var(--line);background:var(--surface2);border-radius:15px;padding:13px 16px;
+  font-size:1.05rem;font-weight:500;min-height:58px;transition:border-color .15s,background .15s,transform .12s}
+.opt .letter{flex:none;width:36px;height:36px;border-radius:11px;background:var(--surface);
+  border:1px solid var(--line);display:grid;place-items:center;font-weight:800}
+.opt:hover:not(:disabled){border-color:var(--brand2);transform:translateX(-2px)}
 .opt.selected{border-color:var(--brand);background:var(--brand-soft)}
+.opt.selected .letter{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
 .opt.correct{border-color:var(--good);background:var(--good-soft)}
+.opt.correct .letter{background:var(--good);color:#fff;border-color:var(--good)}
 .opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.wrong .letter{background:var(--bad);color:#fff;border-color:var(--bad)}
 .opt:disabled{cursor:default;opacity:1}
-.opt>span:nth-child(2){flex:1;min-width:0}
-.opt .mark{font-weight:700;flex:none}
-.opt .who{flex:none;font-size:.8rem;font-weight:700;border-radius:999px;padding:1px 10px}
+.opt>span:nth-child(2){flex:1 1 150px;min-width:0}
+.opt .mark{font-weight:800;flex:none}
+.opt .who{flex:none;font-size:.8rem;font-weight:800;border-radius:999px;padding:1px 10px}
 .who.me{background:var(--brand-soft);color:var(--brand)}
 .who.peer{background:var(--peer-soft);color:var(--peer)}
-.explain{margin-top:16px;border-radius:14px;padding:14px 18px;background:var(--surface2);border:1px solid var(--line)}
+.explain{margin-top:16px;border-radius:15px;padding:15px 18px;background:var(--surface2);border:1.5px solid var(--line)}
 .explain b.head{display:block;margin-bottom:4px}
 .explain.good{border-color:var(--good)} .explain.bad{border-color:var(--bad)}
-.session-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;font-weight:700}
+.session-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;font-weight:800}
 .timer{font-variant-numeric:tabular-nums;background:var(--surface2);border:1px solid var(--line);
-  border-radius:999px;padding:3px 16px;font-weight:700}
+  border-radius:999px;padding:3px 16px;font-weight:800}
 .timer.low{background:var(--bad-soft);color:var(--bad);border-color:transparent}
 .navgrid{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
-.navgrid button{width:42px;height:42px;min-height:42px;border-radius:10px;border:1px solid var(--line);
-  background:var(--surface2);font-weight:700;padding:0}
+.navgrid button{width:43px;height:43px;min-height:43px;border-radius:11px;border:1.5px solid var(--line);
+  background:var(--surface2);font-weight:800;padding:0}
 .navgrid button.answered{background:var(--brand-soft);color:var(--brand);border-color:var(--brand)}
-.navgrid button.current{outline:2px solid var(--accent);outline-offset:1px}
-.result-big{font-size:2.6rem;font-weight:700;line-height:1.2}
-details.review{border:1px solid var(--line);border-radius:12px;padding:10px 16px;margin-bottom:8px;background:var(--surface2)}
+.navgrid button.current{outline:2.5px solid var(--accent2);outline-offset:1px}
+.result-big{font-family:"Cairo",sans-serif;font-size:3rem;font-weight:900;line-height:1.2}
+details.review{border:1px solid var(--line);border-radius:13px;padding:10px 16px;margin-bottom:8px;background:var(--surface2)}
 details.review summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;align-items:center;gap:8px}
 details.review .body{margin-top:8px}
-.ok-txt{color:var(--good);font-weight:700}.bad-txt{color:var(--bad);font-weight:700}
 
 /* ---------- coop ---------- */
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0}
-.step{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.step .n{width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;
-  display:grid;place-items:center;margin-bottom:8px}
+.step{background:var(--surface2);border:1px solid var(--line);border-radius:15px;padding:15px 17px}
+.step .n{width:31px;height:31px;border-radius:50%;background:var(--grad-warm);color:#fff;font-weight:900;
+  display:grid;place-items:center;margin-bottom:8px;font-family:"Cairo",sans-serif}
 html[data-theme="dark"] .step .n{color:#2a1c04}
 .step b{display:block;margin-bottom:2px}
 .coop-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media(max-width:680px){.coop-grid{grid-template-columns:1fr}}
-.room-code{font-size:2.2rem;font-weight:700;letter-spacing:.35em;text-align:center;direction:ltr;
-  background:var(--accent-soft);color:var(--accent);border-radius:14px;padding:10px 6px 10px 18px;margin:12px 0}
+.room-code{font-family:"Cairo",sans-serif;font-size:2.3rem;font-weight:900;letter-spacing:.35em;text-align:center;direction:ltr;
+  background:var(--accent-soft);color:var(--accent);border:2px dashed var(--accent2);
+  border-radius:16px;padding:10px 6px 10px 18px;margin:12px 0}
 .players{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
-.player{border:2px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--surface2);text-align:center}
+.player{border:2px solid var(--line);border-radius:17px;padding:14px 16px;background:var(--surface2);text-align:center}
 .player.me{border-color:var(--brand)} .player.peer{border-color:var(--peer)}
-.player .pname{font-weight:700;font-size:1.1rem;word-break:break-word}
-.player .pscore{font-size:2rem;font-weight:700;line-height:1.25}
+.player .pname{font-weight:800;font-size:1.1rem;word-break:break-word}
+.player .pscore{font-family:"Cairo",sans-serif;font-size:2.1rem;font-weight:900;line-height:1.25}
 .player .pstatus{font-size:.92rem;font-weight:700}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--muted);margin-inline-end:6px;vertical-align:middle}
-.dot.on{background:var(--good)} .dot.wait{background:var(--accent)} .dot.off{background:var(--bad)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--muted);margin-inline-end:6px;vertical-align:middle;flex:none}
+.dot.on{background:#2fbf71} .dot.wait{background:var(--accent2)} .dot.off{background:var(--bad)}
 .pulse{animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.35}}
-@media(prefers-reduced-motion:reduce){.pulse{animation:none}.bar>i{transition:none}html{scroll-behavior:auto}}
-.vs{align-self:center;text-align:center;font-weight:700;color:var(--muted)}
 .scoreboard{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch;margin-bottom:16px}
 .scoreboard .player{padding:10px 12px}
 .scoreboard .pscore{font-size:1.6rem}
 .reveal-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
-@media(max-width:560px){.reveal-grid{grid-template-columns:1fr}.players{grid-template-columns:1fr 1fr}}
-.reveal-box{border-radius:14px;padding:12px 16px;border:2px solid var(--line);background:var(--surface2)}
+.reveal-box{border-radius:15px;padding:12px 16px;border:2px solid var(--line);background:var(--surface2)}
 .reveal-box.good{border-color:var(--good);background:var(--good-soft)}
 .reveal-box.bad{border-color:var(--bad);background:var(--bad-soft)}
-footer{color:var(--muted);font-size:.88rem;text-align:center;margin-top:26px}
+
+/* ---------- footer / bottom nav ---------- */
+footer{color:var(--muted);font-size:.9rem;text-align:center;margin-top:34px;line-height:1.8}
+footer .f-brand{font-family:"Cairo",sans-serif;font-weight:900;color:var(--ink);font-size:1.02rem}
+.bottomnav{display:none}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .hero-grid{grid-template-columns:1fr;gap:44px}
+  .hero-visual{max-width:480px}
+  .home-stats{grid-template-columns:repeat(2,1fr)}
+  .modes{grid-template-columns:repeat(2,1fr)}
+  .features{grid-template-columns:1fr}
+  .topnav{display:none}
+  .topbar-cta{display:none}
+}
+@media(max-width:680px){
+  .wrap{padding:18px 14px 96px}
+  .hero{padding:30px 22px 40px;border-radius:22px}
+  .dash{padding:24px 20px;border-radius:22px}
+  .dash-grid{grid-template-columns:1fr;gap:20px}
+  .ring-wrap{display:flex;align-items:center;gap:16px;text-align:start}
+  .ring{width:96px;height:96px;margin:0}
+  .ring .ring-num{font-size:1.3rem}
+  .dash-stats{grid-template-columns:repeat(2,1fr)}
+  .coop-grid{grid-template-columns:1fr}
+  .card{padding:18px}
+  .brand .bsub{display:none}
+  .theme-btn .t-label{display:none}
+  .theme-btn{padding:8px 12px}
+  .bottomnav{display:flex;position:fixed;inset-inline:0;bottom:0;z-index:100;
+    background:color-mix(in srgb,var(--surface) 92%,transparent);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    border-top:1px solid var(--line);
+    padding:8px 10px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .bottomnav button{flex:1;background:none;border:0;border-radius:14px;padding:7px 2px 5px;
+    display:flex;flex-direction:column;align-items:center;gap:2px;
+    font-size:.78rem;font-weight:800;color:var(--muted);min-height:52px}
+  .bottomnav button.active{color:var(--brand);background:var(--brand-soft)}
+  .bottomnav button.coop-nav.active{color:var(--accent);background:var(--accent-soft)}
+}
+@media(max-width:560px){
+  .reveal-grid{grid-template-columns:1fr}
+  .modes{grid-template-columns:1fr 1fr;gap:10px}
+  .mode-card{padding:16px}
+  .mode-card p{display:none}
+  .home-stats{gap:10px}
+  .hstat{padding:14px;gap:10px}
+  .hstat .ic{width:40px;height:40px;border-radius:12px}
+  .hstat .num{font-size:1.35rem}
+  .float-chip.a{inset-inline-start:-4px}
+  .float-chip.b{inset-inline-end:-2px}
+}
+@media(prefers-reduced-motion:reduce){
+  .pulse,.page{animation:none}
+  .bar>i,.ring .fg,.btn,.mode-card,.subject-card,.unit-chip,.opt{transition:none}
+  html{scroll-behavior:auto}
+  .btn:hover,.mode-card:hover,.subject-card.active-card:hover,.unit-chip:hover,.opt:hover:not(:disabled){transform:none}
+}
+
+/* ---------- subjects: nearest exam ---------- */
+.subject-card.nearest{border:2px solid var(--accent2);box-shadow:0 18px 40px rgba(217,119,6,.22)}
+.nearest-badge{display:inline-block;background:var(--grad-warm);color:#fff;border-radius:999px;
+  padding:2px 13px;font-weight:900;font-size:.82rem;margin-inline-start:8px;vertical-align:middle}
+html[data-theme="dark"] .nearest-badge{color:#2a1c04}
+.sc-top .nearest-badge{box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.sc-soon-top .nearest-badge{margin-inline-start:8px}
+
+/* ---------- coop multiplayer ---------- */
+.roster{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.prow,.rank-row{display:flex;align-items:center;gap:12px;background:var(--surface2);
+  border:1.5px solid var(--line);border-radius:15px;padding:10px 15px}
+.prow.is-me,.rank-row.is-me{border-color:var(--brand);background:var(--brand-soft)}
+.prow.is-off{opacity:.62}
+.avatar{flex:none;width:42px;height:42px;border-radius:50%;background:var(--grad);color:#fff;
+  display:grid;place-items:center;font-family:"Cairo",sans-serif;font-weight:900;font-size:1.1rem}
+.pinfo{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.4}
+.pname{font-weight:800;word-break:break-word}
+.pstatus{font-size:.88rem;font-weight:700;color:var(--muted)}
+.mini-badge{border-radius:999px;padding:0 9px;font-size:.74rem;font-weight:900;vertical-align:middle}
+.mini-badge.me{background:var(--brand);color:var(--brand-ink)}
+.mini-badge.host{background:var(--accent-soft);color:var(--accent)}
+.pscore-num{flex:none;font-family:"Cairo",sans-serif;font-size:1.5rem;font-weight:900;
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  min-width:52px;text-align:center;padding:2px 8px}
+.leaderboard{display:flex;flex-direction:column;gap:8px;margin:16px 0;text-align:start}
+.medal{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+  font-family:"Cairo",sans-serif;font-weight:900;background:var(--surface3);color:var(--muted)}
+.medal.rank-1{background:linear-gradient(135deg,#f6c453,#d97706);color:#fff;font-size:1.15rem}
+.medal.rank-2{background:linear-gradient(135deg,#c9d4e6,#8fa3c4);color:#fff}
+.medal.rank-3{background:linear-gradient(135deg,#e0a878,#b45309);color:#fff}
+.reveal-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
 </style>
 </head>
 <body>
-<div class="wrap">
+<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
 
-  <header class="hero">
-    <div class="hero-top">
-      <div>
-        <h1>أسئلة البنية التحتية لتكنولوجيا المعلومات</h1>
-        <p>350 سؤالًا (228 اختيار من متعدد + 122 صح/خطأ) من المحاضرات والمعامل ومراجعة الميدتيرم على المنصة، بنفس فكرة أسئلة الدكتورة — اتدرب لوحدك أو اتحدى صاحبك لحظيًا.</p>
-      </div>
-      <button class="theme-btn" id="themeBtn" type="button">الوضع الليلي</button>
+<header class="topbar">
+  <div class="topbar-in">
+    <button class="brand" type="button" data-nav="home" aria-label="منصة المذاكرة — الصفحة الرئيسية">
+      <span class="mark" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg>
+      </span>
+      <span><span class="bname">منصّة المذاكرة</span><br><span class="bsub">أسئلة · تدريب · تحدّي أصدقاء</span></span>
+    </button>
+    <nav class="topnav" aria-label="التنقل الرئيسي">
+      <button type="button" data-nav="home" class="active">الرئيسية</button>
+      <button type="button" data-nav="subjects">المواد</button>
+      <button type="button" data-nav="subject">المادة الحالية</button>
+      <button type="button" data-nav="coop">تحدي الأصدقاء</button>
+    </nav>
+    <div class="topbar-actions">
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="تبديل الوضع الليلي والنهاري" aria-pressed="false"></button>
+      <button class="btn primary topbar-cta" type="button" id="topQuickStart">ابدأ التدريب</button>
     </div>
-    <div class="stats">
-      <span class="stat"><b>350</b> سؤال</span>
-      <span class="stat"><b>18</b> وحدة</span>
-      <span class="stat">محاضرات 1–5 · معامل 1–12 · مراجعة</span>
-      <span class="stat hot" id="examChip" hidden></span>
-    </div>
-    <div class="progress-line">
-      <div class="lbl"><span id="progLbl">تقدمك الفردي</span><span id="progPct">0%</span></div>
-      <div class="bar"><i id="progBar" style="width:0%"></i></div>
-    </div>
-  </header>
+  </div>
+</header>
 
-  <nav class="tabs" role="tablist">
-    <button class="tab active" data-view="train" type="button">تدريب فردي</button>
-    <button class="tab" data-view="exam" type="button">امتحان تجريبي</button>
-    <button class="tab" data-view="mistakes" type="button">مراجعة أخطائي <span class="badge" id="mistakeBadge" hidden>0</span></button>
-    <button class="tab coop-tab" data-view="coop" type="button">تحدي صديق</button>
-  </nav>
+<main class="wrap" id="main">
 
-  <!-- ======= TRAIN ======= -->
-  <section id="view-train">
-    <div class="card" id="trainSetup">
-      <h2>تدريب بتصحيح فوري وشرح</h2>
-      <p class="muted small">اختار المجموعة أو الوحدة، وكل إجابة هتتصحح فورًا مع شرح الفخ الشائع.</p>
-      <div class="chips" id="trainGroups">
-        <button class="chip active" data-group="all" type="button">الكل</button>
-        <button class="chip" data-group="lectures" type="button">كل المحاضرات</button>
-        <button class="chip" data-group="labs" type="button">كل المعامل</button>
-        <button class="chip" data-group="review" type="button">المراجعة والشاملة</button>
-      </div>
-      <div class="filters">
-        <div class="field"><label for="trainUnit">الوحدة</label><select id="trainUnit"></select></div>
-        <div class="field"><label for="trainType">نوع السؤال</label>
-          <select id="trainType"><option value="all">الكل</option><option value="mcq">اختيار من متعدد</option><option value="tf">صح / خطأ</option></select></div>
-        <div class="field"><label for="trainDiff">الصعوبة</label>
-          <select id="trainDiff"><option value="all">الكل</option><option value="easy">سهل</option><option value="medium">متوسط</option><option value="hard">صعب</option></select></div>
-      </div>
-      <div class="btn-row">
-        <button class="btn primary big" id="trainStart" type="button">ابدأ التدريب</button>
-      </div>
-      <p class="muted small" id="trainCount" style="margin:10px 0 0"></p>
-    </div>
-    <div id="trainArea"></div>
-  </section>
-
-  <!-- ======= EXAM ======= -->
-  <section id="view-exam" hidden>
-    <div class="card" id="examSetup">
-      <h2>امتحان تجريبي بمؤقّت</h2>
-      <p class="muted small">من غير تصحيح أثناء الحل — النتيجة والمراجعة الكاملة في الآخر. 45 ثانية لكل سؤال.</p>
-      <div class="filters">
-        <div class="field"><label for="examScope">النطاق</label><select id="examScope"></select></div>
-        <div class="field"><label for="examCount">عدد الأسئلة</label>
-          <select id="examCount"><option value="20">20 سؤالًا</option><option value="40" selected>40 سؤالًا</option><option value="60">60 سؤالًا</option></select></div>
-      </div>
-      <div class="btn-row"><button class="btn primary big" id="examStart" type="button">ابدأ الامتحان</button></div>
-      <p class="muted small" id="examBest" style="margin:10px 0 0"></p>
-    </div>
-    <div id="examArea"></div>
-  </section>
-
-  <!-- ======= MISTAKES ======= -->
-  <section id="view-mistakes" hidden>
-    <div class="card">
-      <h2>مراجعة أخطائي</h2>
-      <p class="muted" id="mistakesInfo"></p>
-      <div class="btn-row">
-        <button class="btn primary big" id="mistakesStart" type="button">اتدرب على أخطائي</button>
-        <button class="btn danger" id="mistakesClear" type="button">تصفير الأخطاء</button>
-      </div>
-    </div>
-    <div id="mistakesList"></div>
-  </section>
-
-  <!-- ======= COOP ======= -->
-  <section id="view-coop" hidden>
-    <div class="card">
-      <h2>تحدي صديق — تعاون لحظي</h2>
-      <p class="muted">إنت وصاحبك، كل واحد من مكانه، بتفتحوا نفس الموقع وبتحلّوا <b>نفس السؤال في نفس الوقت</b>. كل واحد يختار ويؤكد من غير ما يشوف اختيار التاني، وأول ما آخر واحد يجاوب، الموقع يكشف الإجابة الصحيحة والشرح ونقطة كل واحد.</p>
-      <div class="steps">
-        <div class="step"><div class="n">1</div><b>أنشئ غرفة</b><span class="muted small">هيطلع لك كود قصير ورابط دعوة جاهز للمشاركة.</span></div>
-        <div class="step"><div class="n">2</div><b>صاحبك ينضم</b><span class="muted small">يفتح الرابط أو يدخل الكود من موبايله أو كمبيوتره.</span></div>
-        <div class="step"><div class="n">3</div><b>حلّوا مع بعض</b><span class="muted small">الإجابة ما بتظهرش غير لما الاتنين يجاوبوا.</span></div>
-      </div>
-      <p class="muted small">من غير حسابات ولا تسجيل دخول — اسم للعرض بس. الاتصال مباشر بين الجهازين (PeerJS)، فخليكم فاتحين الصفحة طول الجولة.</p>
-    </div>
-
-    <div id="coopSetup">
-      <div id="coopSetupMsg"></div>
-      <div class="coop-grid">
-        <div class="card">
-          <h3>أنا هبدأ الغرفة</h3>
-          <div class="field"><label for="hostName">اسمك</label>
-            <input id="hostName" type="text" maxlength="24" placeholder="مثال: أحمد" autocomplete="name"></div>
-          <div class="btn-row"><button class="btn accent big" id="createRoom" type="button">إنشاء غرفة</button></div>
+  <!-- ================= HOME ================= -->
+  <div id="page-home" class="page">
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-grid">
+        <div>
+          <span class="kicker"><span class="dot on"></span> 5 مواد بجدول امتحاناتك · مادة متاحة الآن</span>
+          <h1 id="heroTitle">ذاكر بذكاء،<br>واختبر نفسك <span class="hl">قبل الامتحان</span></h1>
+          <p class="lead">منصّة أسئلة تفاعلية لموادك الدراسية: بنك أسئلة من المحاضرات والمعامل والمراجعة بنفس فكرة أسئلة الامتحان، تصحيح فوري مع شرح لكل إجابة، وامتحانات تجريبية بمؤقّت — وتقدر تتحدى أصحابك — أي عدد منكم — وتحلّوا مع بعض لحظة بلحظة.</p>
+          <div class="hero-cta">
+            <button class="btn on-dark big" type="button" id="heroQuickStart">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
+              ابدأ تدريبًا سريعًا
+            </button>
+            <button class="btn dark-ghost big" type="button" data-nav="subjects">استكشف المواد</button>
+          </div>
+          <div class="hero-points">
+            <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#7ee2a8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> شرح وتصويب بعد كل سؤال</span>
+            <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#7ee2a8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> من غير حسابات أو تسجيل</span>
+            <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#7ee2a8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> تقدمك محفوظ على جهازك</span>
+          </div>
         </div>
-        <div class="card">
-          <h3>عندي كود من صاحبي</h3>
-          <div class="field"><label for="guestName">اسمك</label>
-            <input id="guestName" type="text" maxlength="24" placeholder="مثال: محمد" autocomplete="name"></div>
-          <div class="field" style="margin-top:12px"><label for="joinCode">كود الغرفة</label>
-            <input id="joinCode" type="text" maxlength="40" placeholder="مثال: K7QX2M" dir="ltr" style="text-align:center;letter-spacing:.2em;text-transform:uppercase"></div>
-          <div class="btn-row"><button class="btn primary big" id="joinRoom" type="button">انضمام للغرفة</button></div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="float-chip a">
+            <span class="ic teal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z"/></svg></span>
+            <span>تصحيح فوري<small>وشرح للفخ الشائع</small></span>
+          </div>
+          <div class="mock">
+            <div class="m-head"><span class="m-tag">المحاضرة الأولى</span><span class="m-count">سؤال 1 من 350</span></div>
+            <p class="m-q">أي مجموعة تمثل مكونات البنية التحتية الخمسة؟</p>
+            <div class="m-opt"><span class="l">أ</span> Software فقط دون أجهزة أو شبكات</div>
+            <div class="m-opt right"><span class="l">ب</span> Hardware وSoftware وNetwork وStorage وServices <span style="margin-inline-start:auto;color:#137a3a;font-weight:900">✓</span></div>
+            <div class="m-opt"><span class="l">ج</span> المباني والأثاث والمكاتب</div>
+            <div class="m-why"><b>ليه دي الصح؟</b> المكونات الخمسة تقنية وخدمية — الفخ إدخال عناصر إدارية ليست منها.</div>
+          </div>
+          <div class="float-chip b">
+            <span class="ic amber"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M15.5 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+            <span>تحدي الأصدقاء<small>نفس السؤال لكل المشاركين</small></span>
+          </div>
         </div>
       </div>
+    </section>
+
+    <section class="home-stats" aria-label="إحصائيات المنصة وتقدمك">
+      <div class="hstat">
+        <span class="ic teal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span>
+        <span><span class="num" id="statSubjects">5</span><br><span class="lbl">مواد في جدول امتحاناتك</span></span>
+      </div>
+      <div class="hstat">
+        <span class="ic indigo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></span>
+        <span><span class="num" id="statQuestions">350</span><br><span class="lbl">سؤالًا بشرح كامل</span></span>
+      </div>
+      <div class="hstat">
+        <span class="ic amber"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m9 11 3 3L22 4"/></svg></span>
+        <span><span class="num" id="statAnswered">0</span><br><span class="lbl">سؤالًا أجبت عنه</span></span>
+      </div>
+      <div class="hstat">
+        <span class="ic violet"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span>
+        <span><span class="num" id="statAccuracy">—</span><br><span class="lbl">دقة إجاباتك حتى الآن</span></span>
+      </div>
+    </section>
+
+    <section id="subjectsSection" aria-labelledby="subjectsTitle">
+      <div class="sec-head">
+        <div>
+          <h2 id="subjectsTitle">موادك الدراسية</h2>
+          <p>مرتبة بترتيب الامتحانات من الأقرب للأبعد. اختر مادة وابدأ التدريب، أو ابحث عن وحدة بعينها واقفز إليها مباشرة.</p>
+        </div>
+        <div class="search-box">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="subjectSearch" type="search" placeholder="ابحث عن مادة أو وحدة…" aria-label="بحث في المواد والوحدات" autocomplete="off">
+        </div>
+      </div>
+      <div class="search-results" id="searchResults" hidden></div>
+      <div class="subjects" id="subjectsGrid"></div>
+    </section>
+
+    <section aria-labelledby="featuresTitle">
+      <div class="sec-head">
+        <div>
+          <h2 id="featuresTitle">ثلاث طرق للمذاكرة، في مكان واحد</h2>
+          <p>كل مادة على المنصة بتشتغل بنفس الأوضاع، فتتعلم مرة واحدة وتطبق على كل موادك.</p>
+        </div>
+      </div>
+      <div class="features">
+        <div class="feature">
+          <span class="ic teal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z"/></svg></span>
+          <h3>تدريب بتصحيح فوري</h3>
+          <p>فلتر حسب الوحدة والنوع والصعوبة، وكل إجابة تتصحح في لحظتها مع شرح الفخ الشائع وتصويب العبارة الخاطئة.</p>
+        </div>
+        <div class="feature">
+          <span class="ic indigo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></span>
+          <h3>امتحان تجريبي بمؤقّت</h3>
+          <p>20 أو 40 أو 60 أو 100 سؤال — أو كل أسئلة النطاق لحد 350 سؤالًا كاملة — بزمن محدد وخريطة أسئلة، من غير تصحيح أثناء الحل — ونتيجة ومراجعة كاملة في النهاية.</p>
+        </div>
+        <div class="feature">
+          <span class="ic amber"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M15.5 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+          <h3>تحدي أصدقاء لحظي</h3>
+          <p>أنشئ غرفة وابعت الرابط لأصحابك — أي عدد ينضم: نفس السؤال للجميع، والإجابة ما تظهرش غير لما الكل يجاوب.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= SUBJECT ================= -->
+  <div id="page-subject" class="page" hidden>
+    <nav class="crumbs" aria-label="مسار التنقل">
+      <button type="button" data-nav="home">الرئيسية</button>
+      <span aria-hidden="true">‹</span>
+      <button type="button" data-nav="subjects">المواد</button>
+      <span aria-hidden="true">‹</span>
+      <span aria-current="page">البنية التحتية لتكنولوجيا المعلومات</span>
+    </nav>
+
+    <section class="dash" aria-labelledby="subjectTitle">
+      <div class="dash-grid">
+        <div>
+          <span class="sc-status"><span class="dot on"></span> المادة الحالية · متاحة الآن</span>
+          <h1 id="subjectTitle">البنية التحتية لتكنولوجيا المعلومات</h1>
+          <p>350 سؤالًا (228 اختيار من متعدد + 122 صح/خطأ) من المحاضرات والمعامل ومراجعة الميدتيرم على منصة المعهد، بنفس فكرة أسئلة الدكتورة — أسئلة المعامل بثلاثة بدائل زي أسئلتها الختامية، وكل سؤال بشرحه.</p>
+          <div class="sc-meta">
+            <span class="meta-chip"><b>350</b>&nbsp;سؤال</span>
+            <span class="meta-chip"><b>18</b>&nbsp;وحدة</span>
+            <span class="meta-chip">محاضرات 1–5 · معامل 1–12 · مراجعة</span>
+            <span class="meta-chip hot exam-countdown" id="examChip" hidden></span>
+          </div>
+        </div>
+        <div class="ring-wrap">
+          <div class="ring" role="img" aria-label="نسبة تقدمك في المادة" id="ringBox">
+            <svg width="132" height="132" viewBox="0 0 84 84" aria-hidden="true">
+              <circle class="track" cx="42" cy="42" r="36" fill="none" stroke-width="8"/>
+              <circle class="fg" id="ringFg" cx="42" cy="42" r="36" fill="none" stroke-width="8"
+                stroke-dasharray="226.2" stroke-dashoffset="226.2"/>
+            </svg>
+            <span class="ring-num" id="ringPct">0%</span>
+          </div>
+          <div class="ring-lbl" id="progLbl">تقدمك في المادة: لسه ما بدأتش</div>
+          <span id="progPct" hidden>0%</span>
+          <div class="bar" hidden><i id="progBar" style="width:0%"></i></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="dash-stats" aria-label="إحصائيات تقدمك في المادة">
+      <div class="dstat"><div class="num teal" id="dashAnswered">0 / 350</div><div class="lbl">أسئلة أجبت عنها</div></div>
+      <div class="dstat"><div class="num" id="dashAccuracy">—</div><div class="lbl">دقة إجاباتك</div></div>
+      <div class="dstat"><div class="num red" id="dashMistakes">0</div><div class="lbl">أخطاء بانتظار المراجعة</div></div>
+      <div class="dstat"><div class="num amber" id="dashExam">—</div><div class="lbl" id="dashExamLbl">آخر نتيجة امتحان تجريبي</div></div>
+    </section>
+
+    <div class="modes" role="group" aria-label="أوضاع المذاكرة">
+      <button class="mode-card active" type="button" data-view="train" aria-pressed="true">
+        <span class="ic teal"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z"/></svg></span>
+        <h3>تدريب فردي</h3>
+        <p>تصحيح فوري وشرح بعد كل إجابة، بفلاتر الوحدة والنوع والصعوبة.</p>
+        <span class="go">ابدأ التدريب ←</span>
+      </button>
+      <button class="mode-card" type="button" data-view="exam" aria-pressed="false">
+        <span class="ic indigo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></span>
+        <h3>امتحان تجريبي</h3>
+        <p>محاكاة حقيقية بمؤقّت وخريطة أسئلة، ونتيجة ومراجعة كاملة.</p>
+        <span class="go">ادخل الامتحان ←</span>
+      </button>
+      <button class="mode-card" type="button" data-view="mistakes" aria-pressed="false">
+        <span class="badge" id="mistakeBadge" hidden>0</span>
+        <span class="ic violet"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></span>
+        <h3>مراجعة أخطائي</h3>
+        <p>اتدرب على الأسئلة اللي غلطت فيها بس، لحد ما تتقنها كلها.</p>
+        <span class="go">راجع أخطاءك ←</span>
+      </button>
+      <button class="mode-card coop-card" type="button" data-view="coop" aria-pressed="false">
+        <span class="ic amber"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M15.5 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+        <h3>تحدي الأصدقاء</h3>
+        <p>حلّوا نفس السؤال مع بعض لحظيًا — أي عدد من المشاركين، والإجابة تظهر بعد إجابة الجميع.</p>
+        <span class="go">أنشئ غرفة ←</span>
+      </button>
     </div>
 
-    <div id="coopArea"></div>
-  </section>
 
-  <footer>الأسئلة من محاضرات ومعامل ومراجعة المادة على منصة المعهد، بصياغة بنفس فكرة أسئلة الدكتورة. تقدمك الفردي محفوظ في متصفحك على جهازك.</footer>
-</div>
+    <!-- ======= TRAIN ======= -->
+    <section id="view-train" aria-label="التدريب الفردي">
+      <div class="card" id="trainSetup">
+        <h2>تدريب بتصحيح فوري وشرح</h2>
+        <p class="muted small">اختار المجموعة أو الوحدة، وكل إجابة هتتصحح فورًا مع شرح الفخ الشائع.</p>
+        <div class="chips" id="trainGroups" role="group" aria-label="مجموعة الأسئلة">
+          <button class="chip active" data-group="all" type="button">الكل</button>
+          <button class="chip" data-group="lectures" type="button">كل المحاضرات</button>
+          <button class="chip" data-group="labs" type="button">كل المعامل</button>
+          <button class="chip" data-group="review" type="button">المراجعة والشاملة</button>
+        </div>
+        <div class="filters">
+          <div class="field"><label for="trainUnit">الوحدة</label><select id="trainUnit"></select></div>
+          <div class="field"><label for="trainType">نوع السؤال</label>
+            <select id="trainType"><option value="all">الكل</option><option value="mcq">اختيار من متعدد</option><option value="tf">صح / خطأ</option></select></div>
+          <div class="field"><label for="trainDiff">الصعوبة</label>
+            <select id="trainDiff"><option value="all">الكل</option><option value="easy">سهل</option><option value="medium">متوسط</option><option value="hard">صعب</option></select></div>
+          <div class="field"><label for="trainLimit">عدد الأسئلة</label>
+            <select id="trainLimit"><option value="all" selected>كل الأسئلة المطابقة</option><option value="10">10 أسئلة</option><option value="20">20 سؤالًا</option><option value="40">40 سؤالًا</option><option value="100">100 سؤال</option></select></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn primary big" id="trainStart" type="button">ابدأ التدريب</button>
+        </div>
+        <p class="muted small" id="trainCount" style="margin:10px 0 0" aria-live="polite"></p>
+      </div>
+      <div id="trainArea"></div>
+    </section>
+
+    <!-- ======= EXAM ======= -->
+    <section id="view-exam" hidden aria-label="الامتحان التجريبي">
+      <div class="card" id="examSetup">
+        <h2>امتحان تجريبي بمؤقّت</h2>
+        <p class="muted small">من غير تصحيح أثناء الحل — النتيجة والمراجعة الكاملة في الآخر. 45 ثانية لكل سؤال، وتقدر تختار كل أسئلة النطاق من غير حد أقصى.</p>
+        <div class="filters">
+          <div class="field"><label for="examScope">النطاق</label><select id="examScope"></select></div>
+          <div class="field"><label for="examCount">عدد الأسئلة</label>
+            <select id="examCount"><option value="20">20 سؤالًا</option><option value="40" selected>40 سؤالًا</option><option value="60">60 سؤالًا</option><option value="100">100 سؤال</option><option value="all">كل أسئلة النطاق المختار</option></select></div>
+        </div>
+        <div class="btn-row"><button class="btn primary big" id="examStart" type="button">ابدأ الامتحان</button></div>
+        <p class="muted small" id="examBest" style="margin:10px 0 0"></p>
+      </div>
+      <div id="examArea"></div>
+    </section>
+
+    <!-- ======= MISTAKES ======= -->
+    <section id="view-mistakes" hidden aria-label="مراجعة الأخطاء">
+      <div class="card">
+        <h2>مراجعة أخطائي</h2>
+        <p class="muted" id="mistakesInfo"></p>
+        <div class="btn-row">
+          <button class="btn primary big" id="mistakesStart" type="button">اتدرب على أخطائي</button>
+          <button class="btn danger" id="mistakesClear" type="button">تصفير الأخطاء</button>
+        </div>
+      </div>
+      <div id="mistakesList"></div>
+    </section>
+
+    <!-- ======= COOP ======= -->
+    <section id="view-coop" hidden aria-label="تحدي الأصدقاء">
+      <div class="card">
+        <h2>تحدي الأصدقاء — تعاون لحظي لأي عدد</h2>
+        <p class="muted">إنت وأصحابك، كل واحد من مكانه، بتفتحوا نفس الموقع وبتحلّوا <b>نفس السؤال في نفس الوقت</b>. كل مشارك يختار ويؤكد من غير ما يشوف اختيارات الباقيين، وأول ما آخر واحد يجاوب، الموقع يكشف الإجابة الصحيحة والشرح واختيار كل مشارك ولوحة النقاط. ولو حد اتأخر أو انقطع، المضيف يقدر يكشف الإجابة يدويًا.</p>
+        <div class="steps">
+          <div class="step"><div class="n">1</div><b>أنشئ غرفة</b><span class="muted small">هيطلع لك كود قصير ورابط دعوة جاهز للمشاركة مع أي عدد من أصحابك.</span></div>
+          <div class="step"><div class="n">2</div><b>أصحابك ينضموا</b><span class="muted small">كل واحد يفتح الرابط أو يدخل الكود، وهتشوف قائمة المشاركين وحالتهم لحظة بلحظة.</span></div>
+          <div class="step"><div class="n">3</div><b>حلّوا مع بعض</b><span class="muted small">المضيف يبدأ وقت ما يجهز، والإجابة ما بتظهرش غير لما الكل يجاوب.</span></div>
+        </div>
+        <p class="muted small">من غير حسابات ولا تسجيل دخول — اسم للعرض بس. الاتصال مباشر بين الأجهزة عبر المضيف (PeerJS)، فخليكم فاتحين الصفحة طول الجولة — ولو حد انقطع يقدر يرجع بنفس الكود ويكمل من مكانه.</p>
+      </div>
+
+      <div id="coopSetup">
+        <div id="coopSetupMsg" aria-live="polite"></div>
+        <div class="coop-grid">
+          <div class="card">
+            <h3>أنا هبدأ الغرفة</h3>
+            <div class="field"><label for="hostName">اسمك</label>
+              <input id="hostName" type="text" maxlength="24" placeholder="مثال: أحمد" autocomplete="name"></div>
+            <div class="btn-row"><button class="btn accent big" id="createRoom" type="button">إنشاء غرفة</button></div>
+          </div>
+          <div class="card">
+            <h3>عندي كود من صاحبي</h3>
+            <div class="field"><label for="guestName">اسمك</label>
+              <input id="guestName" type="text" maxlength="24" placeholder="مثال: محمد" autocomplete="name"></div>
+            <div class="field" style="margin-top:12px"><label for="joinCode">كود الغرفة</label>
+              <input id="joinCode" type="text" maxlength="40" placeholder="مثال: K7QX2M" dir="ltr" style="text-align:center;letter-spacing:.2em;text-transform:uppercase"></div>
+            <div class="btn-row"><button class="btn primary big" id="joinRoom" type="button">انضمام للغرفة</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="coopArea"></div>
+    </section>
+
+    <section class="card units-card" aria-labelledby="unitsTitle">
+      <h2 id="unitsTitle">وحدات المادة</h2>
+      <p class="muted small" style="margin:0">18 وحدة من المحاضرات والمعامل والمراجعة. اضغط أي وحدة للتدريب عليها مباشرة، وشريط التقدم بيوريك وصلت لفين في كل وحدة.</p>
+      <div class="units-grid" id="unitsGrid"></div>
+    </section>
+  </div>
+
+  <footer>
+    <span class="f-brand">منصّة المذاكرة</span><br>
+    أسئلة المادة من محاضراتها ومعاملها ومراجعتها على منصة المعهد، بصياغة بنفس فكرة أسئلة الدكتورة.
+    تقدمك الفردي محفوظ في متصفحك على جهازك، وباقي مواد جدولك هتنضم للمنصة تباعًا قبل امتحاناتها.
+  </footer>
+</main>
+
+<nav class="bottomnav" aria-label="التنقل السفلي">
+  <button type="button" data-nav="home" class="active">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V10Z"/><path d="M9 22v-8h6v8"/></svg>
+    الرئيسية
+  </button>
+  <button type="button" data-nav="subjects">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
+    المواد
+  </button>
+  <button type="button" data-nav="subject">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/><path d="m3 18 9 5 9-5" opacity=".45"/></svg>
+    المادة
+  </button>
+  <button type="button" data-nav="coop" class="coop-nav">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M15.5 3.13a4 4 0 0 1 0 7.75"/></svg>
+    التحدي
+  </button>
+</nav>
 
 <script>
 "use strict";
@@ -330,7 +836,7 @@ function scopeLabel(scope){
 function fillScopeSelect(sel, includeGroups){
   var html = "";
   if(includeGroups){
-    html += '<option value="all">كل الأسئلة (350)</option>'
+    html += '<option value="all">كل الأسئلة ('+QUESTIONS.length+')</option>'
       + '<option value="lectures">كل المحاضرات</option>'
       + '<option value="labs">كل المعامل</option>'
       + '<option value="review">المراجعة والشاملة</option>';
@@ -343,7 +849,7 @@ function fillScopeSelect(sel, includeGroups){
 }
 
 /* ---------- local progress ---------- */
-var store = {answers:{},mistakes:[],examBest:null,theme:null,name:""};
+var store = {answers:{},mistakes:[],examBest:null,examLast:null,theme:null,name:""};
 try{
   var raw = localStorage.getItem("itinfra-quiz-v1");
   if(raw){ var p=JSON.parse(raw); for(var k in store) if(p[k]!==undefined) store[k]=p[k]; }
@@ -356,15 +862,38 @@ function recordAnswer(q, correct){
   if(correct && i>=0) store.mistakes.splice(i,1);
   saveStore(); refreshProgress();
 }
-function refreshProgress(){
-  var ids = Object.keys(store.answers);
+function progressStats(){
+  var ids = Object.keys(store.answers).filter(function(id){return BY_ID[id];});
   var right = ids.filter(function(id){return store.answers[id];}).length;
-  var pct = Math.round(ids.length/QUESTIONS.length*100);
-  $("progBar").style.width = pct+"%";
-  $("progPct").textContent = pct+"%";
-  $("progLbl").textContent = ids.length
-    ? "تقدمك الفردي: أجبت عن "+ids.length+" من "+QUESTIONS.length+" سؤالًا · دقة "+Math.round(right/ids.length*100)+"%"
-    : "تقدمك الفردي: لسه ما بدأتش";
+  return {answered:ids.length, right:right,
+    pct:Math.round(ids.length/QUESTIONS.length*100),
+    accuracy:ids.length ? Math.round(right/ids.length*100) : null};
+}
+function refreshProgress(){
+  var st = progressStats();
+  var bar = $("progBar"); if(bar) bar.style.width = st.pct+"%";
+  var pp = $("progPct"); if(pp) pp.textContent = st.pct+"%";
+  var ring = $("ringFg");
+  if(ring) ring.style.strokeDashoffset = String(226.2*(1-st.pct/100));
+  var rp = $("ringPct"); if(rp) rp.textContent = st.pct+"%";
+  var rb = $("ringBox");
+  if(rb) rb.setAttribute("aria-label","نسبة تقدمك في المادة: "+st.pct+"٪");
+  $("progLbl").textContent = st.answered
+    ? "أجبت عن "+st.answered+" من "+QUESTIONS.length+" سؤالًا · دقة "+st.accuracy+"%"
+    : "تقدمك في المادة: لسه ما بدأتش";
+  /* subject dashboard */
+  $("dashAnswered").textContent = st.answered+" / "+QUESTIONS.length;
+  $("dashAccuracy").textContent = st.accuracy==null ? "—" : st.accuracy+"%";
+  $("dashMistakes").textContent = store.mistakes.length;
+  $("dashExam").textContent = store.examLast!=null ? store.examLast+"%" : "—";
+  $("dashExamLbl").textContent = store.examBest!=null
+    ? "آخر نتيجة امتحان · الأفضل "+store.examBest+"%"
+    : "آخر نتيجة امتحان تجريبي";
+  /* home stats */
+  $("statAnswered").textContent = st.answered;
+  $("statAccuracy").textContent = st.accuracy==null ? "—" : st.accuracy+"%";
+  $("statQuestions").textContent = QUESTIONS.length;
+  $("statSubjects").textContent = SUBJECTS.length;
   var b = $("mistakeBadge");
   b.hidden = store.mistakes.length===0;
   b.textContent = store.mistakes.length;
@@ -373,14 +902,23 @@ function refreshProgress(){
     : "ما فيش أخطاء محفوظة لحد دلوقتي. أي سؤال تغلط فيه في التدريب أو الامتحان هيظهر هنا.";
   $("mistakesStart").disabled = store.mistakes.length===0;
   $("examBest").textContent = store.examBest!=null
-    ? "أفضل نتيجة امتحان تجريبي: "+store.examBest+"%" : "";
+    ? "أفضل نتيجة امتحان تجريبي: "+store.examBest+"%"
+      + (store.examLast!=null ? " · آخر نتيجة: "+store.examLast+"%" : "")
+    : "";
   renderMistakesList();
+  if(typeof renderUnits==="function") renderUnits();
+  if(!$("page-home").hidden && typeof renderSubjects==="function") renderSubjects();
 }
 
 /* ---------- theme ---------- */
 function applyTheme(t){
   document.documentElement.setAttribute("data-theme",t);
-  $("themeBtn").textContent = t==="dark" ? "الوضع النهاري" : "الوضع الليلي";
+  var btn = $("themeBtn");
+  var moon = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>';
+  var sun = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  btn.innerHTML = (t==="dark" ? sun+'<span class="t-label">الوضع النهاري</span>'
+                             : moon+'<span class="t-label">الوضع الليلي</span>');
+  btn.setAttribute("aria-pressed", t==="dark" ? "true" : "false");
 }
 applyTheme(store.theme || (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark":"light"));
 $("themeBtn").addEventListener("click",function(){
@@ -389,27 +927,76 @@ $("themeBtn").addEventListener("click",function(){
 });
 
 /* ---------- exam countdown ---------- */
-(function(){
+function examCountdownText(){
   var exam = new Date("2026-12-21T09:00:00+02:00");
   var days = Math.ceil((exam - new Date())/86400000);
-  var chip = $("examChip");
-  if(days>1){ chip.textContent="الامتحان بعد "+days+" أيام (الاثنين 21 ديسمبر)"; chip.hidden=false; }
-  else if(days===1){ chip.textContent="الامتحان بكرة — الاثنين 21 ديسمبر"; chip.hidden=false; }
-  else if(days===0){ chip.textContent="الامتحان النهاردة — بالتوفيق"; chip.hidden=false; }
+  if(days>1) return "الامتحان بعد "+days+" أيام · الاثنين 21 ديسمبر 2026";
+  if(days===1) return "الامتحان بكرة · الاثنين 21 ديسمبر 2026";
+  if(days===0) return "الامتحان النهاردة — بالتوفيق";
+  return "الامتحان: الاثنين 21 ديسمبر 2026";
+}
+(function(){
+  var txt = examCountdownText();
+  document.querySelectorAll(".exam-countdown").forEach(function(el){
+    el.textContent = txt; el.hidden = false;
+  });
 })();
 
-/* ---------- tabs ---------- */
+/* ---------- platform navigation: home / subjects / subject / modes ---------- */
+var currentPage = "home", currentMode = "train";
+function setActiveNav(key){
+  document.querySelectorAll("[data-nav]").forEach(function(el){
+    if(el.classList.contains("brand")) return;
+    el.classList.toggle("active", el.getAttribute("data-nav")===key);
+    if(el.getAttribute("data-nav")===key) el.setAttribute("aria-current","page");
+    else el.removeAttribute("aria-current");
+  });
+}
+function showPage(page, opts){
+  opts = opts || {};
+  currentPage = page;
+  $("page-home").hidden = page!=="home";
+  $("page-subject").hidden = page!=="subject";
+  /* restart entrance animation */
+  var el = page==="home" ? $("page-home") : $("page-subject");
+  el.classList.remove("page"); void el.offsetWidth; el.classList.add("page");
+  if(page==="home"){ setActiveNav(opts.navKey||"home"); refreshProgress(); }
+  if(!opts.keepScroll) window.scrollTo({top:0,behavior:"instant"});
+}
 function showView(name){
+  currentMode = name;
+  if(currentPage!=="subject") showPage("subject",{keepScroll:true});
   ["train","exam","mistakes","coop"].forEach(function(v){
     $("view-"+v).hidden = v!==name;
   });
-  document.querySelectorAll(".tab").forEach(function(t){
-    t.classList.toggle("active", t.getAttribute("data-view")===name);
+  document.querySelectorAll(".mode-card").forEach(function(t){
+    var on = t.getAttribute("data-view")===name;
+    t.classList.toggle("active", on);
+    t.setAttribute("aria-pressed", on ? "true" : "false");
   });
-  window.scrollTo({top:0,behavior:"smooth"});
+  setActiveNav(name==="coop" ? "coop" : "subject");
 }
-document.querySelectorAll(".tab").forEach(function(t){
-  t.addEventListener("click",function(){ showView(t.getAttribute("data-view")); });
+document.querySelectorAll(".mode-card").forEach(function(t){
+  t.addEventListener("click",function(){
+    showView(t.getAttribute("data-view"));
+    $("view-"+t.getAttribute("data-view")).scrollIntoView({behavior:"smooth",block:"start"});
+  });
+});
+document.querySelectorAll("[data-nav]").forEach(function(el){
+  el.addEventListener("click",function(){
+    var key = el.getAttribute("data-nav");
+    if(key==="home") showPage("home");
+    else if(key==="subjects"){
+      showPage("home",{navKey:"subjects",keepScroll:true});
+      setActiveNav("subjects");
+      $("subjectsSection").scrollIntoView({behavior:"smooth",block:"start"});
+    }
+    else if(key==="subject"){ showPage("subject"); setActiveNav(currentMode==="coop"?"coop":"subject"); }
+    else if(key==="coop"){
+      showView("coop");
+      $("view-coop").scrollIntoView({behavior:"smooth",block:"start"});
+    }
+  });
 });
 
 /* ---------- shared question renderer ---------- */
@@ -456,7 +1043,7 @@ document.querySelectorAll("#trainGroups .chip").forEach(function(ch){
     updateTrainCount();
   });
 });
-["trainUnit","trainType","trainDiff"].forEach(function(id){
+["trainUnit","trainType","trainDiff","trainLimit"].forEach(function(id){
   $(id).addEventListener("change",function(){
     if(id==="trainUnit" && $("trainUnit").value!=="all"){
       trainGroup="all";
@@ -478,7 +1065,14 @@ function trainPool(){
   });
 }
 function updateTrainCount(){
-  $("trainCount").textContent = "عدد الأسئلة المطابقة للفلاتر: "+trainPool().length+" سؤالًا (بترتيب عشوائي كل مرة).";
+  var n=trainPool().length, lim=$("trainLimit").value;
+  $("trainCount").textContent = "عدد الأسئلة المطابقة للفلاتر: "+n+" سؤالًا"
+    + (lim==="all" ? " — هتتدرب عليهم كلهم" : " — هتتدرب على "+Math.min(parseInt(lim,10),n)+" منهم")
+    + " (بترتيب عشوائي كل مرة).";
+}
+function limitedTrainPool(){
+  var pool=trainPool(), lim=$("trainLimit").value;
+  return lim==="all" ? pool : shuffle(pool).slice(0, parseInt(lim,10));
 }
 updateTrainCount();
 
@@ -492,7 +1086,7 @@ function startTraining(pool, title){
   $("trainArea").scrollIntoView({behavior:"smooth",block:"start"});
 }
 $("trainStart").addEventListener("click",function(){
-  startTraining(trainPool(), "تدريب فردي");
+  startTraining(limitedTrainPool(), "تدريب فردي");
 });
 function renderTrain(){
   var area = $("trainArea");
@@ -504,7 +1098,7 @@ function renderTrain(){
       + '<p class="muted">أجبت صح عن '+train.right+' من '+train.done+' سؤالًا.</p>'
       + '<div class="btn-row"><button class="btn primary big" id="trainAgain" type="button">جولة جديدة بنفس الفلاتر</button>'
       + '<button class="btn" id="trainToMistakes" type="button">راجع أخطائي ('+store.mistakes.length+')</button></div></div>';
-    $("trainAgain").addEventListener("click",function(){ startTraining(trainPool(),"تدريب فردي"); });
+    $("trainAgain").addEventListener("click",function(){ startTraining(limitedTrainPool(),"تدريب فردي"); });
     $("trainToMistakes").addEventListener("click",function(){ showView("mistakes"); });
     return;
   }
@@ -580,7 +1174,9 @@ $("mistakesClear").addEventListener("click",function(){
 var exam = null, examTimer = null;
 $("examStart").addEventListener("click",function(){
   var pool = shuffle(scopePool($("examScope").value));
-  var n = Math.min(parseInt($("examCount").value,10), pool.length);
+  var rawCount = $("examCount").value;
+  var n = rawCount==="all" ? pool.length
+        : Math.min(parseInt(rawCount,10), pool.length);
   var qs = pool.slice(0,n);
   exam = {qs:qs, orders:qs.map(optionOrder), answers:qs.map(function(){return null;}),
           idx:0, left:n*45, startedAt:Date.now(), finished:false};
@@ -655,7 +1251,7 @@ function finishExam(timeUp){
     recordAnswer(q, ok);
   });
   var pct = Math.round(right/exam.qs.length*100);
-  if(store.examBest==null || pct>store.examBest){ store.examBest=pct; saveStore(); refreshProgress(); }
+  store.examLast=pct; if(store.examBest==null || pct>store.examBest) store.examBest=pct; saveStore(); refreshProgress();
   var used = Math.round((Date.now()-exam.startedAt)/1000);
   var verdict = pct>=85 ? "ممتاز — جاهز للامتحان" : pct>=70 ? "جيد جدًا — راجع أخطاءك وكمّل"
     : pct>=50 ? "في الطريق — ركّز على مراجعة الأخطاء" : "محتاج مذاكرة أكتر — ابدأ بالتدريب حسب الوحدة";
@@ -686,15 +1282,225 @@ function finishExam(timeUp){
   window.scrollTo({top:0,behavior:"smooth"});
 }
 
+
+/* ================================================================
+   PLATFORM — subjects catalogue driving the home page.
+   لإضافة مادة جديدة لاحقًا: أضف عنصرًا واحدًا هنا (status:"active")
+   مع بنك أسئلتها، وستظهر بطاقتها وإحصائياتها تلقائيًا في الرئيسية.
+================================================================ */
+var SUBJECTS = [
+  {
+    id: "it-infrastructure",
+    title: "البنية التحتية لتكنولوجيا المعلومات",
+    desc: "محاضرات ومعامل ومراجعة الميدتيرم من منصة المعهد، بنفس فكرة أسئلة الدكتورة.",
+    status: "active",
+    topics: ["محاضرات 1–5", "معامل 1–12", "مراجعة الميدتيرم", "مراجعة شاملة"],
+    examDate: "2026-12-21",
+    examLabel: "الاثنين 21 ديسمبر 2026"
+  },
+  {
+    id: "strategic-management",
+    title: "الإدارة الاستراتيجية",
+    desc: "بنك أسئلة المادة قيد الإعداد من محاضراتها ومراجعتها، وهتظهر هنا بأوضاعها الكاملة: تدريب وامتحان وتحدي أصدقاء.",
+    status: "soon",
+    examDate: "2026-12-26",
+    examLabel: "السبت 26 ديسمبر 2026"
+  },
+  {
+    id: "computer-program-design",
+    title: "تصميم برامج الحاسب الآلي",
+    desc: "بنك أسئلة المادة قيد الإعداد من محاضراتها ومعاملها، وهتظهر هنا بأوضاعها الكاملة: تدريب وامتحان وتحدي أصدقاء.",
+    status: "soon",
+    examDate: "2026-12-30",
+    examLabel: "الأربعاء 30 ديسمبر 2026"
+  },
+  {
+    id: "systems-analysis-design",
+    title: "تحليل وتصميم نظم المعلومات",
+    desc: "بنك أسئلة المادة قيد الإعداد من محاضراتها ومراجعتها، وهتظهر هنا بأوضاعها الكاملة: تدريب وامتحان وتحدي أصدقاء.",
+    status: "soon",
+    examDate: "2027-01-04",
+    examLabel: "الاثنين 4 يناير 2027"
+  },
+  {
+    id: "computer-reporting",
+    title: "تطبيقات الحاسب في إعداد التقارير",
+    desc: "بنك أسئلة المادة قيد الإعداد من محاضراتها ومعاملها، وهتظهر هنا بأوضاعها الكاملة: تدريب وامتحان وتحدي أصدقاء.",
+    status: "soon",
+    examDate: "2027-01-11",
+    examLabel: "الاثنين 11 يناير 2027"
+  }
+];
+function daysUntilExam(dateStr){
+  var parts=dateStr.split("-");
+  var exam=new Date(+parts[0], +parts[1]-1, +parts[2]);
+  var now=new Date();
+  var today=new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((exam-today)/86400000);
+}
+function examCountdownFor(s){
+  var d=daysUntilExam(s.examDate);
+  if(d>1) return "الامتحان بعد "+d+" أيام · "+s.examLabel;
+  if(d===1) return "الامتحان بكرة · "+s.examLabel;
+  if(d===0) return "الامتحان النهاردة · "+s.examLabel;
+  return "الامتحان كان "+s.examLabel;
+}
+function nearestSubjectId(){
+  var best=null, bestDays=null;
+  SUBJECTS.forEach(function(s){
+    var d=daysUntilExam(s.examDate);
+    if(d>=0 && (bestDays===null || d<bestDays)){ best=s.id; bestDays=d; }
+  });
+  return best;
+}
+
+function subjectCardHtml(s){
+  var nearest = s.id===nearestSubjectId();
+  var nearestBadge = nearest ? '<span class="nearest-badge">أقرب امتحان قادم</span>' : "";
+  if(s.status!=="active"){
+    return '<article class="subject-card soon'+(nearest?" nearest":"")+'">'
+      + '<div class="sc-soon-top">'
+      + '<span class="soon-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span>'
+      + '<h3>'+esc(s.title)+'</h3>'
+      + '<span class="soon-pill">قريبًا</span>'+nearestBadge+'</div>'
+      + '<div class="sc-body">'
+      + '<div class="sc-meta"><span class="meta-chip hot">'+esc(examCountdownFor(s))+'</span></div>'
+      + '<p class="muted" style="margin:0">'+esc(s.desc)+'</p>'
+      + '<div class="sc-actions"><button class="btn ghost" type="button" disabled>لسه بتتجهز</button></div>'
+      + '</div></article>';
+  }
+  var st = progressStats();
+  var mcq = QUESTIONS.filter(function(q){return q.type==="mcq";}).length;
+  var tf = QUESTIONS.length - mcq;
+  return '<article class="subject-card active-card'+(nearest?" nearest":"")+'">'
+    + '<div class="sc-top">'
+    + '<span class="sc-status"><span class="dot on"></span> متاحة الآن</span>'+nearestBadge
+    + '<h3>'+esc(s.title)+'</h3><p>'+esc(s.desc)+'</p></div>'
+    + '<div class="sc-body">'
+    + '<div class="sc-meta">'
+    + '<span class="meta-chip"><b>'+QUESTIONS.length+'</b>&nbsp;سؤال</span>'
+    + '<span class="meta-chip"><b>'+UNITS.length+'</b>&nbsp;وحدة</span>'
+    + '<span class="meta-chip">'+mcq+' اختيار من متعدد · '+tf+' صح/خطأ</span>'
+    + s.topics.map(function(t){return '<span class="meta-chip">'+esc(t)+'</span>';}).join("")
+    + '<span class="meta-chip hot exam-countdown">'+esc(examCountdownFor(s))+'</span>'
+    + '</div>'
+    + '<div class="sc-prog"><div class="lbl"><span>'
+    + (st.answered ? "تقدمك: أجبت عن "+st.answered+" سؤالًا · دقة "+st.accuracy+"%"
+                   : "لسه ما بدأتش المادة دي")
+    + '</span><span>'+st.pct+'%</span></div>'
+    + '<div class="bar"><i style="width:'+st.pct+'%"></i></div></div>'
+    + '<div class="sc-actions">'
+    + '<button class="btn primary" type="button" data-action="enter">دخول المادة</button>'
+    + '<button class="btn ghost" type="button" data-action="quick">تدريب سريع</button>'
+    + '</div></div></article>';
+}
+function renderSubjects(){
+  var q = ($("subjectSearch").value||"").trim();
+  var list = SUBJECTS.filter(function(s){
+    if(!q) return true;
+    var hay = s.title+" "+s.desc+" "+(s.topics||[]).join(" ")
+      + (s.status==="active" ? " "+UNITS.join(" ") : "");
+    return hay.indexOf(q)>=0;
+  });
+  $("subjectsGrid").innerHTML = list.length
+    ? list.map(subjectCardHtml).join("")
+    : '<div class="empty-state"><b>ما لقيناش مادة بالاسم ده</b>'
+      + 'جرّب كلمة تانية، أو امسح البحث عشان تشوف كل المواد.</div>';
+  $("subjectsGrid").querySelectorAll("[data-action]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      if(btn.getAttribute("data-action")==="quick") quickStart();
+      else { showPage("subject"); setActiveNav("subject"); }
+    });
+  });
+}
+
+/* ---------- units explorer ---------- */
+function renderUnits(){
+  var grid = $("unitsGrid");
+  if(!grid) return;
+  grid.innerHTML = UNITS.map(function(u){
+    var qs = QUESTIONS.filter(function(q){return q.category===u;});
+    var done = qs.filter(function(q){return store.answers[q.id]!==undefined;}).length;
+    var pct = qs.length ? Math.round(done/qs.length*100) : 0;
+    return '<button class="unit-chip" type="button" data-unit="'+esc(u)+'" '
+      + 'aria-label="التدريب على '+esc(u)+'">'
+      + '<span class="u-top"><span class="u-name">'+esc(u)+'</span>'
+      + '<span class="u-count">'+qs.length+' سؤالًا</span></span>'
+      + '<span class="bar"><i style="width:'+pct+'%"></i></span>'
+      + '<span class="u-prog">'+(done ? "أجبت عن "+done+" من "+qs.length+" ("+pct+"%)" : "لسه ما بدأتهاش")+'</span>'
+      + '</button>';
+  }).join("");
+  grid.querySelectorAll("[data-unit]").forEach(function(btn){
+    btn.addEventListener("click",function(){ jumpToUnit(btn.getAttribute("data-unit")); });
+  });
+}
+function jumpToUnit(unit){
+  showView("train");
+  trainGroup = "all";
+  document.querySelectorAll("#trainGroups .chip").forEach(function(c){
+    c.classList.toggle("active", c.getAttribute("data-group")==="all");
+  });
+  $("trainUnit").value = unit;
+  $("trainType").value = "all";
+  $("trainDiff").value = "all";
+  $("trainLimit").value = "all";
+  updateTrainCount();
+  startTraining(trainPool(), "تدريب · "+unit);
+}
+
+/* ---------- quick start ---------- */
+function quickStart(){
+  showView("train");
+  trainGroup = "all";
+  document.querySelectorAll("#trainGroups .chip").forEach(function(c){
+    c.classList.toggle("active", c.getAttribute("data-group")==="all");
+  });
+  $("trainUnit").value = "all";
+  $("trainType").value = "all";
+  $("trainDiff").value = "all";
+  $("trainLimit").value = "all";
+  updateTrainCount();
+  startTraining(trainPool(), "تدريب سريع");
+}
+$("heroQuickStart").addEventListener("click", quickStart);
+$("topQuickStart").addEventListener("click", quickStart);
+
+/* ---------- search: subjects + unit quick-jump ---------- */
+$("subjectSearch").addEventListener("input",function(){
+  renderSubjects();
+  var q = this.value.trim();
+  var box = $("searchResults");
+  if(!q){ box.hidden = true; box.innerHTML = ""; return; }
+  var units = UNITS.filter(function(u){ return u.indexOf(q)>=0; });
+  if(!units.length){ box.hidden = true; box.innerHTML = ""; return; }
+  box.hidden = false;
+  box.innerHTML = '<div class="sr-title">وحدات مطابقة — اضغط للتدريب عليها مباشرة:</div>'
+    + units.map(function(u){
+        var n = QUESTIONS.filter(function(x){return x.category===u;}).length;
+        return '<button class="unit-jump" type="button" data-jump="'+esc(u)+'">'
+          + esc(u)+' <span class="n">('+n+' سؤالًا)</span></button>';
+      }).join("");
+  box.querySelectorAll("[data-jump]").forEach(function(btn){
+    btn.addEventListener("click",function(){ jumpToUnit(btn.getAttribute("data-jump")); });
+  });
+});
+
+renderSubjects();
+renderUnits();
+
 refreshProgress();
+
 </script>
 <script>
 "use strict";
 /* ================================================================
-   COOP — PeerJS peer-to-peer, no accounts, no own server.
-   Host creates a room (peer id = prefix + short code), guest joins
-   by code or invite link (?room=CODE). Same question for both;
-   choices stay hidden until BOTH players confirm, then reveal.
+   COOP — PeerJS, any number of players, no accounts, no own server.
+   Guests connect to the host; the host is authoritative and relays
+   state to everyone. Same question for all; choices stay hidden
+   until EVERY participant confirms (or the host reveals manually),
+   then the correct answer, explanation and everyone's choice show.
+   Join / leave / disconnect / reconnect mid-round are handled:
+   a returning guest (same clientId) resumes score and state.
 ================================================================ */
 var PEER_PREFIX = "itinfra350-quiz-";
 var coop = null;         // session state
@@ -718,6 +1524,9 @@ function randomCode(){
     : buf.forEach(function(_,i){buf[i]=Math.floor(Math.random()*1e9);});
   for(var i=0;i<6;i++) out+=alphabet[buf[i]%alphabet.length];
   return out;
+}
+function randomClientId(){
+  return "c"+Math.random().toString(36).slice(2,10)+Date.now().toString(36);
 }
 function normalizeCode(raw){
   if(!raw) return "";
@@ -751,26 +1560,58 @@ function peerLibReady(){
   }
   return true;
 }
-function newCoopState(role, code, name){
-  return {role:role, code:code, myName:name, peerName:"", peer:null, conn:null,
-    connected:false, scope:"all", count:10, questions:[], orders:[], idx:0,
-    myChoice:null, peerChoice:null, myLocked:false, peerLocked:false,
-    revealed:false, scores:{host:0,guest:0}, history:[], finished:false,
-    lastSeen:Date.now(), joinTimeout:null, intentionalClose:false};
+function countLabel(count){
+  return count==="all" ? "كل أسئلة النطاق المختار" : count+" سؤالًا";
 }
-function send(msg){
-  if(coop && coop.conn && coop.conn.open){
-    try{ coop.conn.send(JSON.stringify(msg)); }catch(e){}
-  }
+
+/* ---------------- state ---------------- */
+function newCoopState(role, code, name, clientId){
+  return {role:role, code:code, myName:name, clientId:clientId||randomClientId(),
+    myId: role==="host" ? "host" : null,
+    peer:null, conn:null, conns:{},           // host: conns[playerId]=conn
+    connected:false,                          // guest: link to host up
+    players:[],                               // [{id,clientId,name,score,connected,left,locked,choice,host,lastSeen}]
+    nextPid:1,
+    scope:"all", count:10,
+    questions:[], orders:[], idx:0,
+    phase:"lobby",                            // lobby | question | reveal | finished
+    myChoice:null, myLocked:false,
+    history:[],                               // [{qid,order,choices:{pid:choice|null}}]
+    lastSeen:Date.now(), joinTimeout:null, intentionalClose:false,
+    discNote:""};
+}
+function me(){ return coop.players.filter(function(p){return p.id===coop.myId;})[0] || null; }
+function playerById(id){ return coop.players.filter(function(p){return p.id===id;})[0] || null; }
+function publicPlayers(){
+  return coop.players.map(function(p){
+    return {id:p.id, name:p.name, score:p.score, connected:!!p.connected,
+            left:!!p.left, locked:!!p.locked, host:!!p.host};
+  });
+}
+function sortedPlayers(){
+  return coop.players.slice().sort(function(a,b){ return b.score-a.score; });
+}
+function sendTo(conn, msg){
+  if(conn && conn.open){ try{ conn.send(JSON.stringify(msg)); }catch(e){} }
+}
+function broadcast(msg){            // host -> every guest
+  Object.keys(coop.conns).forEach(function(pid){ sendTo(coop.conns[pid], msg); });
+}
+function sendToHost(msg){ sendTo(coop.conn, msg); }
+function broadcastState(){
+  broadcast({t:"state", players:publicPlayers(), scope:coop.scope,
+             count:coop.count, phase:coop.phase, idx:coop.idx});
 }
 function startHeartbeat(){
   clearInterval(pingTimer);
   pingTimer=setInterval(function(){
-    if(!coop || !coop.connected) return;
-    send({t:"ping"});
-    var silent = Date.now()-coop.lastSeen;
-    var warn=$("coopConnWarn");
-    if(warn) warn.hidden = silent < 20000;
+    if(!coop) return;
+    if(coop.role==="host") broadcast({t:"ping"});
+    else if(coop.connected){
+      sendToHost({t:"ping"});
+      var warn=$("coopConnWarn");
+      if(warn) warn.hidden = (Date.now()-coop.lastSeen) < 20000;
+    }
   },5000);
 }
 function cleanupCoop(destroyPeer){
@@ -779,12 +1620,18 @@ function cleanupCoop(destroyPeer){
     coop.intentionalClose=true;
     clearTimeout(coop.joinTimeout);
     try{ if(coop.conn) coop.conn.close(); }catch(e){}
+    Object.keys(coop.conns||{}).forEach(function(pid){
+      try{ coop.conns[pid].close(); }catch(e){}
+    });
     if(destroyPeer!==false){ try{ if(coop.peer) coop.peer.destroy(); }catch(e){} }
   }
   coop=null;
 }
 function exitCoop(notify){
-  if(notify) send({t:"bye"});
+  if(notify && coop){
+    if(coop.role==="host") broadcast({t:"closed"});
+    else sendToHost({t:"bye"});
+  }
   cleanupCoop(true);
   $("coopArea").innerHTML="";
   $("coopSetup").hidden=false;
@@ -797,6 +1644,9 @@ $("createRoom").addEventListener("click",function(){
   cleanupCoop(true);
   var name=myDisplayName("hostName","المضيف");
   coop=newCoopState("host", randomCode(), name);
+  coop.players=[{id:"host", clientId:coop.clientId, name:name, score:0,
+                 connected:true, left:false, locked:false, choice:null,
+                 host:true, lastSeen:Date.now()}];
   coopMsg("جاري إنشاء الغرفة…","info");
   openHostPeer(0);
 });
@@ -806,39 +1656,185 @@ function openHostPeer(attempt){
   peer.on("open",function(){
     coopMsg("");
     $("coopSetup").hidden=true;
-    if(coop.questions.length && !coop.finished){
+    startHeartbeat();
+    if(coop.phase==="question" || coop.phase==="reveal"){
       renderCoopQuestion();
-      showDisconnect("الغرفة مفتوحة تاني بنفس الكود. مستني صاحبك يعيد الاتصال عشان تكملوا من نفس السؤال.");
-    } else renderLobby();
+      coop.discNote="الغرفة مفتوحة تاني بنفس الكود. مستني أصحابك يعيدوا الاتصال عشان تكملوا من نفس السؤال.";
+      renderCoopQuestion();
+    } else if(coop.phase==="finished") renderCoopResults();
+    else renderLobby();
   });
-  peer.on("connection",function(conn){
-    if(coop.conn && coop.conn.open){
-      conn.on("open",function(){
-        try{ conn.send(JSON.stringify({t:"full"})); }catch(e){}
-        setTimeout(function(){ try{conn.close();}catch(e){} },400);
-      });
-      return;
-    }
-    coop.conn=conn;
-    wireConnection();
-  });
+  peer.on("connection",function(conn){ wireGuestConn(conn); });
   peer.on("error",function(err){
     if(!coop) return;
-    if(err.type==="unavailable-id" && attempt<4){
+    if(err.type==="unavailable-id" && attempt<4 && coop.phase==="lobby" && coop.players.length===1){
       coop.code=randomCode();
       try{peer.destroy();}catch(e){}
       openHostPeer(attempt+1);
     } else if(err.type==="network" || err.type==="server-error" || err.type==="socket-error" || err.type==="socket-closed"){
       coopMsg("الاتصال بخادم الوساطة انقطع. اتأكد من النت وحاول إنشاء الغرفة تاني.","err");
-      if(!coop.connected && !coop.questions.length) exitCoop(false);
-      else showDisconnect("انقطع اتصالك بخادم الوساطة.");
+      if(coop.phase==="lobby" && coop.players.length===1) exitCoop(false);
     }
   });
   peer.on("disconnected",function(){
-    if(coop && !coop.intentionalClose){
-      try{ peer.reconnect(); }catch(e){}
-    }
+    if(coop && !coop.intentionalClose){ try{ peer.reconnect(); }catch(e){} }
   });
+}
+function wireGuestConn(conn){
+  var pid=null;
+  conn.on("open",function(){ /* wait for hello */ });
+  conn.on("data",function(raw){
+    if(!coop || coop.role!=="host") return;
+    var msg; try{ msg=typeof raw==="string"?JSON.parse(raw):raw; }catch(e){ return; }
+    if(!msg || !msg.t) return;
+    if(msg.t==="hello"){
+      pid=hostAdmitGuest(conn, msg);
+      return;
+    }
+    if(!pid) return;
+    var p=playerById(pid);
+    if(p) p.lastSeen=Date.now();
+    handleGuestMessage(pid, msg);
+  });
+  conn.on("close",function(){ if(pid) hostGuestGone(pid, false); });
+  conn.on("error",function(){ if(pid) hostGuestGone(pid, false); });
+}
+function hostAdmitGuest(conn, msg){
+  var name=String(msg.name||"ضيف").slice(0,24);
+  var clientId=String(msg.clientId||"");
+  var existing=coop.players.filter(function(p){
+    return clientId && p.clientId===clientId && !p.host;
+  })[0];
+  var p;
+  if(existing){
+    p=existing;
+    p.name=name; p.connected=true; p.left=false; p.lastSeen=Date.now();
+    var old=coop.conns[p.id];
+    if(old && old!==conn){ try{ old.close(); }catch(e){} }
+  } else {
+    p={id:"p"+(coop.nextPid++), clientId:clientId, name:name, score:0,
+       connected:true, left:false, locked:false, choice:null,
+       host:false, lastSeen:Date.now()};
+    coop.players.push(p);
+  }
+  coop.conns[p.id]=conn;
+  var snap={t:"welcome", yourId:p.id, players:publicPlayers(),
+            scope:coop.scope, count:coop.count, phase:coop.phase, idx:coop.idx,
+            history:coop.history};
+  if(coop.questions.length){
+    snap.qids=coop.questions.map(function(q){return q.id;});
+    snap.orders=coop.orders;
+    snap.myLocked=!!p.locked;
+    snap.myChoice=p.locked ? p.choice : null;
+    if(coop.phase==="reveal"){
+      var h=coop.history[coop.history.length-1];
+      snap.choices=h ? h.choices : {};
+    }
+  }
+  sendTo(conn, snap);
+  broadcastState();
+  if(coop.phase==="lobby") renderLobby();
+  else if(coop.phase==="finished") renderCoopResults();
+  else renderCoopQuestion();
+  return p.id;
+}
+function hostGuestGone(pid, left){
+  if(!coop || coop.role!=="host") return;
+  var p=playerById(pid);
+  if(!p) return;
+  p.connected=false;
+  if(left) p.left=true;
+  delete coop.conns[pid];
+  if(coop.phase==="lobby"){
+    coop.players=coop.players.filter(function(x){return x.id!==pid;});
+    broadcastState(); renderLobby();
+    return;
+  }
+  broadcastState();
+  if(coop.phase==="finished") renderCoopResults();
+  else {
+    renderCoopQuestion();
+    checkReveal();
+  }
+}
+function handleGuestMessage(pid, msg){
+  switch(msg.t){
+    case "ping": sendTo(coop.conns[pid], {t:"pong"}); break;
+    case "answer": hostRecordAnswer(pid, msg.idx, msg.choice); break;
+    case "next-request":
+      if(coop.phase==="reveal" && msg.idx===coop.idx) hostAdvance();
+      break;
+    case "restart-request":
+      if(coop.phase==="finished" || coop.phase==="reveal") startCoopRound();
+      break;
+    case "bye": hostGuestGone(pid, true); break;
+  }
+}
+function hostRecordAnswer(pid, idx, choice){
+  if(coop.phase!=="question" || idx!==coop.idx) return;
+  var p=playerById(pid);
+  if(!p || p.locked || p.left) return;
+  var q=coop.questions[coop.idx];
+  if(typeof choice!=="number" || choice<0 || choice>=q.options.length) return;
+  p.choice=choice; p.locked=true;
+  broadcastState();
+  renderCoopQuestion();
+  checkReveal();
+}
+function requiredPlayers(){
+  return coop.players.filter(function(p){ return !p.left; });
+}
+function checkReveal(){
+  if(!coop || coop.role!=="host" || coop.phase!=="question") return;
+  var req=requiredPlayers();
+  if(req.length && req.every(function(p){ return p.locked; })) revealAnswer();
+}
+function revealAnswer(){
+  if(coop.phase!=="question") return;
+  coop.phase="reveal";
+  var q=coop.questions[coop.idx], order=coop.orders[coop.idx];
+  var cd=correctDisplay(q,order);
+  var choices={};
+  coop.players.forEach(function(p){
+    choices[p.id]=p.locked ? p.choice : null;
+    if(p.locked && p.choice===cd) p.score++;
+  });
+  coop.history.push({qid:q.id, order:order, choices:choices});
+  broadcast({t:"reveal", idx:coop.idx, choices:choices,
+             players:publicPlayers(), history:coop.history});
+  renderCoopQuestion();
+}
+function hostAdvance(){
+  if(coop.idx+1>=coop.questions.length){
+    coop.phase="finished";
+    broadcast({t:"finish", players:publicPlayers(), history:coop.history});
+    renderCoopResults();
+  } else {
+    coop.idx++;
+    coop.phase="question";
+    coop.players.forEach(function(p){ p.locked=false; p.choice=null; });
+    coop.myChoice=null; coop.myLocked=false;
+    broadcast({t:"next", idx:coop.idx, players:publicPlayers()});
+    renderCoopQuestion();
+  }
+}
+function startCoopRound(){
+  var pool=shuffle(scopePool(coop.scope));
+  var n=coop.count==="all" ? pool.length
+        : Math.min(parseInt(coop.count,10)||10, pool.length);
+  coop.questions=pool.slice(0,n);
+  coop.orders=coop.questions.map(optionOrder);
+  coop.idx=0; coop.phase="question"; coop.history=[];
+  coop.myChoice=null; coop.myLocked=false; coop.discNote="";
+  coop.players.forEach(function(p){
+    p.score=0; p.locked=false; p.choice=null;
+    if(!p.connected && !p.host) p.left=true;   // absent at start = out of this round
+    else p.left=false;
+  });
+  broadcast({t:"start", qids:coop.questions.map(function(q){return q.id;}),
+             orders:coop.orders, scope:coop.scope, count:coop.count,
+             players:publicPlayers()});
+  renderCoopQuestion();
 }
 
 /* ---------------- guest ---------------- */
@@ -850,380 +1846,418 @@ function joinAsGuest(){
     coopMsg("دخّل كود الغرفة اللي صاحبك بعتهولك (6 حروف/أرقام).","warn");
     $("joinCode").focus(); return;
   }
-  var keepState = (coop && coop.role==="guest" && coop.code===code && coop.questions.length)
-    ? coop : null;
+  var keep=(coop && coop.role==="guest" && coop.code===code) ? coop : null;
   var name=myDisplayName("guestName","الضيف");
   cleanupCoop(true);
-  coop=keepState || newCoopState("guest", code, name);
-  coop.myName=name; coop.intentionalClose=false; coop.connected=false;
+  coop=keep || newCoopState("guest", code, name);
+  coop.myName=name; coop.intentionalClose=false; coop.connected=false; coop.discNote="";
   coopMsg("جاري الاتصال بغرفة <b dir=\"ltr\">"+esc(code)+"</b>…","info");
   var peer=new Peer({debug:0});
   coop.peer=peer;
   coop.joinTimeout=setTimeout(function(){
     if(coop && !coop.connected){
-      coopMsg("ما قدرناش نوصل للغرفة. اتأكد إن الكود صح وإن صاحبك فاتح الصفحة ومستني في الغرفة، وبعدين حاول تاني.","err");
+      coopMsg("ما قدرناش نوصل للغرفة. اتأكد إن الكود صح وإن المضيف فاتح الصفحة ومستني في الغرفة، وبعدين حاول تاني.","err");
       cleanupCoop(true);
+      $("coopArea").innerHTML=""; $("coopSetup").hidden=false;
     }
   },15000);
   peer.on("open",function(){
     var conn=peer.connect(PEER_PREFIX+code.toLowerCase(), {reliable:true});
     coop.conn=conn;
-    wireConnection();
+    wireHostConn(conn);
   });
   peer.on("error",function(err){
     if(!coop) return;
     clearTimeout(coop.joinTimeout);
     if(err.type==="peer-unavailable"){
-      coopMsg("الكود ده مش موجود أو صاحبك قفل الصفحة. اتأكد من الكود وإن المضيف فاتح الغرفة، وحاول تاني.","err");
+      coopMsg("الكود ده مش موجود أو المضيف قفل الصفحة. اتأكد من الكود وإن المضيف فاتح الغرفة، وحاول تاني.","err");
       cleanupCoop(true);
+      $("coopArea").innerHTML=""; $("coopSetup").hidden=false;
     } else if(err.type==="network" || err.type==="server-error" || err.type==="socket-error"){
       coopMsg("مشكلة في الاتصال بالنت أو خادم الوساطة. حاول تاني بعد لحظات.","err");
-      if(!coop.questions.length) cleanupCoop(true);
+      if(coop.phase==="lobby"){ cleanupCoop(true); $("coopArea").innerHTML=""; $("coopSetup").hidden=false; }
     }
   });
   peer.on("disconnected",function(){
-    if(coop && !coop.intentionalClose){ try{peer.reconnect();}catch(e){} }
+    if(coop && !coop.intentionalClose){ try{ peer.reconnect(); }catch(e){} }
   });
 }
-
-/* ---------------- connection wiring ---------------- */
-function wireConnection(){
-  var conn=coop.conn;
+function wireHostConn(conn){
   conn.on("open",function(){
     if(!coop || coop.conn!==conn) return;
     coop.connected=true;
     coop.lastSeen=Date.now();
     clearTimeout(coop.joinTimeout);
     startHeartbeat();
-    if(coop.role==="guest"){
-      send({t:"hello", name:coop.myName, resume:coop.questions.length>0});
-      coopMsg("");
-      $("coopSetup").hidden=true;
-      if(!coop.questions.length) renderLobby();
-      else renderCoopQuestion();
-    }
+    sendToHost({t:"hello", name:coop.myName, clientId:coop.clientId});
+    coopMsg("");
+    $("coopSetup").hidden=true;
   });
   conn.on("data",function(raw){
     if(!coop || coop.conn!==conn) return;
     coop.lastSeen=Date.now();
     var warn=$("coopConnWarn"); if(warn) warn.hidden=true;
     var msg; try{ msg=typeof raw==="string"?JSON.parse(raw):raw; }catch(e){ return; }
-    handleMessage(msg);
+    handleHostMessage(msg);
   });
   conn.on("close",function(){
     if(!coop || coop.conn!==conn || coop.intentionalClose) return;
     coop.connected=false;
-    if(coop.questions.length && !coop.finished){
-      showDisconnect("انقطع الاتصال بصاحبك. الجولة محفوظة زي ما هي — حاول إعادة الاتصال.");
-    } else if(coop.role==="host"){
-      coop.peerName=""; coop.conn=null; coop.connected=false;
-      renderLobby("صاحبك خرج أو انقطع اتصاله. الغرفة لسه مفتوحة بنفس الكود، يقدر يدخل تاني.");
-    } else {
+    if(coop.phase==="lobby"){
       exitCoop(false);
       coopMsg("انقطع الاتصال بالمضيف أو الغرفة اتقفلت. ادخل الكود وحاول تاني.","err");
+    } else {
+      coop.discNote="انقطع الاتصال بالمضيف. الجولة محفوظة — حاول إعادة الاتصال وهترجع لنفس مكانك ونقاطك.";
+      if(coop.phase==="finished") renderCoopResults();
+      else renderCoopQuestion();
     }
   });
   conn.on("error",function(){
-    if(coop && coop.conn===conn && !coop.intentionalClose && coop.questions.length && !coop.finished)
-      showDisconnect("حصلت مشكلة في الاتصال بصاحبك.");
+    if(coop && coop.conn===conn && !coop.intentionalClose && coop.phase!=="lobby"){
+      coop.discNote="حصلت مشكلة في الاتصال بالمضيف.";
+      renderCoopQuestion();
+    }
   });
 }
-function handleMessage(msg){
+function applyPlayers(list){
+  if(!Array.isArray(list)) return;
+  var mine=me();
+  coop.players=list.map(function(p){
+    var old=playerById(p.id);
+    return {id:p.id, name:p.name, score:p.score, connected:p.connected,
+            left:p.left, locked:p.locked, host:p.host,
+            choice: old ? old.choice : null, clientId: old ? old.clientId : ""};
+  });
+  if(mine && coop.myId==="host") { /* host never applies */ }
+}
+function handleHostMessage(msg){
   if(!coop || !msg || !msg.t) return;
   switch(msg.t){
-    case "ping": send({t:"pong"}); break;
+    case "ping": sendToHost({t:"pong"}); break;
     case "pong": break;
-    case "full":
-      exitCoop(false);
-      coopMsg("الغرفة دي فيها لاعبين خلاص. اطلب من صاحبك كود غرفة جديدة.","warn");
-      break;
-    case "hello": // host receives
-      coop.peerName=String(msg.name||"الضيف").slice(0,24);
-      send({t:"welcome", name:coop.myName, scope:coop.scope, count:coop.count});
-      if(coop.questions.length && !coop.finished){
-        send({t:"snapshot", qids:coop.questions.map(function(q){return q.id;}),
-          orders:coop.orders, idx:coop.idx, scores:coop.scores,
-          history:coop.history, revealed:coop.revealed,
-          hostLocked:coop.myLocked,
-          hostChoice:coop.revealed?coop.myChoice:null,
-          guestChoice:coop.revealed?coop.peerChoice:null});
-        renderCoopQuestion();
-      } else {
-        renderLobby();
-      }
-      break;
-    case "welcome": // guest receives
-      coop.peerName=String(msg.name||"المضيف").slice(0,24);
+    case "welcome":
+      coop.myId=msg.yourId;
       coop.scope=msg.scope||"all"; coop.count=msg.count||10;
-      if(!coop.questions.length) renderLobby();
-      break;
-    case "settings": // guest receives
-      coop.scope=msg.scope; coop.count=msg.count;
-      if(!coop.questions.length) renderLobby();
-      break;
-    case "start": // guest receives
-      coop.questions=msg.qids.map(function(id){return BY_ID[id];}).filter(Boolean);
-      coop.orders=msg.orders;
-      coop.scope=msg.scope; coop.count=coop.questions.length;
-      resetRound();
-      renderCoopQuestion();
-      break;
-    case "snapshot": // guest resync after reconnect
-      coop.questions=msg.qids.map(function(id){return BY_ID[id];}).filter(Boolean);
-      coop.orders=msg.orders; coop.scores=msg.scores; coop.history=msg.history||[];
-      if(msg.idx!==coop.idx){ coop.myChoice=null; coop.myLocked=false; }
-      coop.idx=msg.idx; coop.finished=false;
-      coop.peerLocked=!!msg.hostLocked;
-      coop.revealed=!!msg.revealed;
-      coop.peerChoice=msg.revealed?msg.hostChoice:null;
-      if(msg.revealed && msg.guestChoice!==null && msg.guestChoice!==undefined){
-        coop.myChoice=msg.guestChoice; coop.myLocked=true;
+      coop.phase=msg.phase||"lobby"; coop.idx=msg.idx||0;
+      coop.history=msg.history||[];
+      applyPlayers(msg.players);
+      if(msg.qids){
+        coop.questions=msg.qids.map(function(id){return BY_ID[id];}).filter(Boolean);
+        coop.orders=msg.orders||[];
+        coop.myLocked=!!msg.myLocked;
+        coop.myChoice=(msg.myChoice===undefined?null:msg.myChoice);
+        if(coop.phase==="reveal" && msg.choices) applyChoices(msg.choices);
       }
-      renderCoopQuestion();
-      if(coop.myLocked && !coop.revealed){
-        send({t:"answer", idx:coop.idx, choice:coop.myChoice});
-        if(coop.peerLocked) revealAnswer();
-      }
-      break;
-    case "answer":
-      if(msg.idx!==coop.idx || coop.revealed) break;
-      coop.peerChoice=msg.choice; coop.peerLocked=true;
-      if(coop.myLocked) revealAnswer();
+      coop.discNote="";
+      if(coop.phase==="lobby") renderLobby();
+      else if(coop.phase==="finished") renderCoopResults();
       else renderCoopQuestion();
       break;
+    case "state":
+      coop.scope=msg.scope; coop.count=msg.count;
+      applyPlayers(msg.players);
+      if(coop.phase==="lobby") renderLobby();
+      else if(coop.phase==="finished") renderCoopResults();
+      else renderCoopQuestion();
+      break;
+    case "start":
+      coop.questions=msg.qids.map(function(id){return BY_ID[id];}).filter(Boolean);
+      coop.orders=msg.orders; coop.scope=msg.scope; coop.count=msg.count;
+      coop.idx=0; coop.phase="question"; coop.history=[];
+      coop.myChoice=null; coop.myLocked=false; coop.discNote="";
+      applyPlayers(msg.players);
+      renderCoopQuestion();
+      break;
+    case "reveal":
+      if(msg.idx!==coop.idx) break;
+      coop.phase="reveal";
+      coop.history=msg.history||coop.history;
+      applyPlayers(msg.players);
+      applyChoices(msg.choices||{});
+      renderCoopQuestion();
+      break;
     case "next":
-      if(msg.idx>coop.idx && msg.idx<coop.questions.length){
-        coop.idx=msg.idx; clearTurn(); renderCoopQuestion();
-      }
+      coop.idx=msg.idx; coop.phase="question";
+      coop.myChoice=null; coop.myLocked=false;
+      applyPlayers(msg.players);
+      coop.players.forEach(function(p){ p.choice=null; });
+      renderCoopQuestion();
       break;
     case "finish":
+      coop.phase="finished";
+      coop.history=msg.history||coop.history;
+      applyPlayers(msg.players);
       renderCoopResults();
       break;
-    case "restart-request": // host receives
-      if(coop.role==="host") startCoopRound();
-      break;
-    case "bye":
-      if(coop.questions.length && !coop.finished)
-        showDisconnect("صاحبك خرج من الجولة.");
-      else if(coop.role==="host"){ coop.peerName=""; coop.conn=null; coop.connected=false; renderLobby("صاحبك خرج. الغرفة لسه مفتوحة بنفس الكود."); }
-      else { exitCoop(false); coopMsg("المضيف قفل الغرفة.","warn"); }
+    case "closed":
+      exitCoop(false);
+      coopMsg("المضيف قفل الغرفة.","warn");
       break;
   }
 }
-function resetRound(){
-  coop.idx=0; coop.scores={host:0,guest:0}; coop.history=[];
-  coop.finished=false; clearTurn();
-}
-function clearTurn(){
-  coop.myChoice=null; coop.peerChoice=null;
-  coop.myLocked=false; coop.peerLocked=false; coop.revealed=false;
+function applyChoices(choices){
+  coop.players.forEach(function(p){
+    p.choice=(choices[p.id]===undefined?null:choices[p.id]);
+    if(p.id===coop.myId && p.choice!==null){ coop.myChoice=p.choice; coop.myLocked=true; }
+  });
 }
 
-/* ---------------- lobby ---------------- */
-function playersHtml(inSession){
-  var meStatus, peerStatus;
+/* ---------------- rendering ---------------- */
+function avatarHtml(name){
+  return '<span class="avatar" aria-hidden="true">'+esc(String(name||"?").trim().charAt(0)||"?")+'</span>';
+}
+function playerStatus(p, inSession){
+  if(p.left) return {txt:"غادر الجولة", dot:"off"};
+  if(!p.connected) return {txt:"غير متصل", dot:"off"};
   if(inSession){
-    meStatus = coop.revealed ? "شاف الإجابة" : coop.myLocked ? "أجاب ✓ — مستني صاحبك" : "بيفكر…";
-    peerStatus = !coop.connected ? "غير متصل"
-      : coop.revealed ? "شاف الإجابة" : coop.peerLocked ? "أجاب ✓" : "بيفكر…";
-  } else {
-    meStatus = "جاهز";
-    peerStatus = coop.peerName ? "انضم وجاهز" : "مستني ينضم…";
+    if(coop.phase==="reveal") return {txt:"شاف الإجابة", dot:"on"};
+    return p.locked ? {txt:"أجاب ✓", dot:"on"} : {txt:"بيفكر…", dot:"wait pulse"};
   }
-  function card(cls,name,score,status,dotCls){
-    return '<div class="player '+cls+'"><div class="pname">'+esc(name)+'</div>'
-      + (score!==null ? '<div class="pscore">'+score+'</div>' : "")
-      + '<div class="pstatus"><span class="dot '+dotCls+'"></span>'+esc(status)+'</div></div>';
-  }
-  var myScore = inSession ? coop.scores[coop.role] : null;
-  var peerScore = inSession ? coop.scores[coop.role==="host"?"guest":"host"] : null;
-  return '<div class="players">'
-    + card("me", coop.myName+" (أنت)", myScore, meStatus,
-        inSession && !coop.myLocked && !coop.revealed ? "wait pulse" : "on")
-    + card("peer", coop.peerName || "صاحبك", peerScore, peerStatus,
-        !coop.peerName || !coop.connected ? "off"
-        : inSession && !coop.peerLocked && !coop.revealed ? "wait pulse" : "on")
+  return {txt:"متصل وجاهز", dot:"on"};
+}
+function rosterHtml(inSession){
+  var list=inSession ? sortedPlayers() : coop.players;
+  return '<div class="roster" aria-label="المشاركون">'
+    + list.map(function(p){
+        var st=playerStatus(p,inSession);
+        return '<div class="prow'+(p.id===coop.myId?" is-me":"")+(p.left||!p.connected?" is-off":"")+'">'
+          + avatarHtml(p.name)
+          + '<span class="pinfo"><span class="pname">'+esc(p.name)
+          + (p.id===coop.myId?' <span class="mini-badge me">أنت</span>':"")
+          + (p.host?' <span class="mini-badge host">المضيف</span>':"")
+          + '</span><span class="pstatus"><span class="dot '+st.dot+'"></span>'+st.txt+'</span></span>'
+          + (inSession ? '<span class="pscore-num">'+p.score+'</span>' : "")
+          + '</div>';
+      }).join("")
     + '</div>';
 }
 function renderLobby(note){
-  var isHost = coop.role==="host";
-  var joined = !!coop.peerName;
-  var html = '<div class="card"><h2>غرفة التحدي</h2>';
-  if(note) html += '<div class="notice warn">'+esc(note)+'</div>';
-  if(isHost && !joined){
-    html += '<p class="muted">ابعت الكود أو رابط الدعوة لصاحبك، وخليك فاتح الصفحة دي لحد ما ينضم:</p>'
+  var isHost=coop.role==="host";
+  var guests=coop.players.filter(function(p){return !p.host && p.connected;}).length;
+  var html='<div class="card"><h2>غرفة التحدي</h2>';
+  if(note) html+='<div class="notice warn">'+esc(note)+'</div>';
+  if(isHost){
+    html+='<p class="muted">ابعت الكود أو رابط الدعوة لأصحابك — أي عدد يقدر ينضم، وابدأ الجولة وقت ما تجهزوا:</p>'
       + '<div class="room-code">'+esc(coop.code)+'</div>'
       + '<div class="btn-row">'
       + '<button class="btn accent" id="copyLink" type="button">نسخ رابط الدعوة</button>'
       + '<button class="btn" id="copyCode" type="button">نسخ الكود</button>'
       + (navigator.share ? '<button class="btn" id="shareLink" type="button">مشاركة الرابط</button>' : "")
-      + '</div>'
-      + '<p class="muted small" style="margin-top:12px"><span class="dot wait pulse"></span>مستني صاحبك ينضم…</p>';
+      + '</div>';
   }
-  html += playersHtml(false);
+  html+='<h3 style="margin-top:16px">المشاركون ('+coop.players.length+')</h3>'
+    + rosterHtml(false);
   if(isHost){
-    html += '<div class="filters">'
+    html+='<div class="filters">'
       + '<div class="field"><label for="coopScope">نطاق الأسئلة</label><select id="coopScope"></select></div>'
       + '<div class="field"><label for="coopCount">عدد الأسئلة</label><select id="coopCount">'
-      + [5,10,15,20,30].map(function(n){
-          return '<option value="'+n+'"'+(n===coop.count?" selected":"")+'>'+n+' أسئلة</option>';
-        }).join("") + '</select></div></div>'
+      + [5,10,15,20,30,50,100].map(function(n){
+          return '<option value="'+n+'"'+(String(coop.count)===String(n)?" selected":"")+'>'+n+' سؤالًا</option>';
+        }).join("")
+      + '<option value="all"'+(coop.count==="all"?" selected":"")+'>كل أسئلة النطاق المختار</option>'
+      + '</select></div></div>'
+      + '<p class="muted small" id="coopPoolNote"></p>'
       + '<div class="btn-row"><button class="btn accent big" id="coopStart" type="button" '
-      + (joined?"":"disabled")+'>ابدأ التحدي</button>'
+      + (guests?"":"disabled")+'>ابدأ التحدي</button>'
       + '<button class="btn danger" id="coopExit" type="button">إغلاق الغرفة</button></div>'
-      + (joined ? '<p class="muted small">صاحبك انضم. اختار النطاق والعدد واضغط «ابدأ التحدي» — الأسئلة وترتيبها هيوصلوا له زي ما هي عندك بالظبط.</p>'
-                : '<p class="muted small">زر البدء هيتفعّل أول ما صاحبك ينضم.</p>');
+      + (guests
+          ? '<p class="muted small">انضم '+guests+' من أصحابك. تقدر تبدأ دلوقتي، أو تستنى ناس أكتر — الأسئلة وترتيبها هيوصلوا للكل زي ما هي عندك بالظبط.</p>'
+          : '<p class="muted small"><span class="dot wait pulse"></span>مستني أول صاحب ينضم عشان زر البدء يتفعّل.</p>');
   } else {
-    html += '<div class="notice info">انضممت لغرفة <b>'+esc(coop.peerName||"المضيف")+'</b>. '
-      + 'النطاق: <b>'+esc(scopeLabel(coop.scope))+'</b> · عدد الأسئلة: <b>'+coop.count+'</b>. '
+    var host=coop.players.filter(function(p){return p.host;})[0];
+    html+='<div class="notice info">انضممت لغرفة <b>'+esc(host?host.name:"المضيف")+'</b>. '
+      + 'النطاق: <b>'+esc(scopeLabel(coop.scope))+'</b> · عدد الأسئلة: <b>'+esc(countLabel(coop.count))+'</b>. '
       + 'استنى المضيف يبدأ الجولة…</div>'
       + '<div class="btn-row"><button class="btn danger" id="coopExit" type="button">مغادرة الغرفة</button></div>';
   }
-  html += '</div>';
-  $("coopArea").innerHTML = html;
+  html+='</div>';
+  $("coopArea").innerHTML=html;
 
   if(isHost){
     fillScopeSelect($("coopScope"), true);
-    $("coopScope").value = coop.scope;
+    $("coopScope").value=coop.scope;
+    function poolNote(){
+      var n=scopePool(coop.scope).length;
+      $("coopPoolNote").textContent="النطاق المختار فيه "+n+" سؤالًا"
+        + (coop.count==="all" ? " — هتلعبوهم كلهم." : ".");
+    }
     function pushSettings(){
       coop.scope=$("coopScope").value;
-      coop.count=parseInt($("coopCount").value,10);
-      send({t:"settings", scope:coop.scope, count:coop.count});
+      var v=$("coopCount").value;
+      coop.count=(v==="all" ? "all" : parseInt(v,10));
+      poolNote();
+      broadcastState();
     }
     $("coopScope").addEventListener("change",pushSettings);
     $("coopCount").addEventListener("change",pushSettings);
+    poolNote();
     var startBtn=$("coopStart");
     if(startBtn) startBtn.addEventListener("click",function(){ pushSettings(); startCoopRound(); });
     var cl=$("copyLink"); if(cl) cl.addEventListener("click",function(){ copyText(inviteLink(coop.code),cl); });
     var cc=$("copyCode"); if(cc) cc.addEventListener("click",function(){ copyText(coop.code,cc); });
     var sh=$("shareLink");
     if(sh) sh.addEventListener("click",function(){
-      navigator.share({title:"تحدي أسئلة البنية التحتية",
-        text:"تعالى نحل أسئلة البنية التحتية مع بعض — كود الغرفة: "+coop.code,
+      navigator.share({title:"منصة المذاكرة — تحدي الأصدقاء",
+        text:"تعالوا نحل أسئلة البنية التحتية مع بعض — كود الغرفة: "+coop.code,
         url:inviteLink(coop.code)}).catch(function(){});
     });
   }
   $("coopExit").addEventListener("click",function(){ exitCoop(true); });
 }
-function startCoopRound(){
-  var pool=shuffle(scopePool(coop.scope));
-  var n=Math.min(coop.count, pool.length);
-  coop.questions=pool.slice(0,n);
-  coop.orders=coop.questions.map(optionOrder);
-  resetRound();
-  send({t:"start", qids:coop.questions.map(function(q){return q.id;}),
-        orders:coop.orders, scope:coop.scope});
-  renderCoopQuestion();
+
+function coopOptionsHtml(q, order){
+  var cd=correctDisplay(q,order);
+  var revealed=coop.phase==="reveal";
+  return '<div class="options">' + order.map(function(origIdx, dispIdx){
+    var cls="opt", mark="", who="";
+    if(revealed){
+      var choosers=coop.players.filter(function(p){ return p.choice===dispIdx; });
+      if(dispIdx===cd){ cls+=" correct"; mark='<span class="mark ok-txt">✓ الصحيحة</span>'; }
+      else if(choosers.length){ cls+=" wrong"; }
+      who=choosers.map(function(p){
+        return '<span class="who '+(p.id===coop.myId?"me":"peer")+'">'
+          + esc(p.id===coop.myId ? "أنت" : p.name) + '</span>';
+      }).join("");
+    } else if(coop.myChoice===dispIdx){
+      cls+=" selected";
+    }
+    return '<button type="button" class="'+cls+'" data-opt="'+dispIdx+'"'
+      + (coop.myLocked||revealed ? " disabled":"")
+      + '><span class="letter">'+LETTERS[dispIdx]+'</span><span>'+esc(q.options[origIdx])+'</span>'
+      + who + mark + '</button>';
+  }).join("") + '</div>';
 }
 
-/* ---------------- in-session ---------------- */
 function renderCoopQuestion(){
   var q=coop.questions[coop.idx], order=coop.orders[coop.idx];
   if(!q) return;
+  var revealed=coop.phase==="reveal";
   var html='<div class="card">'
-    + '<div class="notice warn" id="coopConnWarn" hidden>الاتصال بصاحبك ساكت من شوية — اتأكد إن النت شغال وإن الصفحة مفتوحة عنده.</div>'
+    + '<div class="notice warn" id="coopConnWarn" hidden>الاتصال ساكت من شوية — اتأكد إن النت شغال وإن الصفحة مفتوحة.</div>'
     + '<div id="coopDisc"></div>'
-    + '<div class="session-head"><span>تحدي صديق · سؤال '+(coop.idx+1)+' من '+coop.questions.length
-    + ' · '+esc(scopeLabel(coop.scope))+'</span></div>'
-    + playersHtml(true)
+    + '<div class="session-head"><span>تحدي الأصدقاء · سؤال '+(coop.idx+1)+' من '+coop.questions.length
+    + ' · '+esc(scopeLabel(coop.scope))+'</span>'
+    + '<span class="muted small">'+coop.players.filter(function(p){return !p.left;}).length+' مشارك</span></div>'
+    + rosterHtml(true)
     + qMetaHtml(q)
     + '<p class="qtext">'+esc(q.question)+'</p>'
-    + '<div id="coopOpts">'+optionsHtml(q,order,{
-        selected:coop.myChoice, locked:coop.myLocked, reveal:coop.revealed,
-        myChoice:coop.myChoice, peerChoice:coop.peerChoice,
-        myName:coop.myName, peerName:coop.peerName||"صاحبك"})+'</div>'
+    + '<div id="coopOpts">'+coopOptionsHtml(q,order)+'</div>'
     + '<div id="coopAction"></div>'
     + '</div>';
   $("coopArea").innerHTML=html;
+  if(coop.discNote) showDisconnect(coop.discNote);
+
   var area=$("coopArea");
-  if(!coop.myLocked && !coop.revealed){
+  if(!coop.myLocked && !revealed){
     area.querySelectorAll("[data-opt]").forEach(function(btn){
       btn.addEventListener("click",function(){
         coop.myChoice=parseInt(btn.getAttribute("data-opt"),10);
         renderCoopQuestion();
       });
     });
+    var waiting=requiredPlayers().filter(function(p){return !p.locked && p.id!==coop.myId;});
     $("coopAction").innerHTML=
       '<div class="btn-row"><button class="btn accent big" id="coopConfirm" type="button" '
       +(coop.myChoice===null?"disabled":"")+'>تأكيد إجابتي</button></div>'
       + '<p class="muted small" style="text-align:center">'
-      +(coop.peerLocked
-          ? "صاحبك أجاب خلاص — أول ما تؤكد إجابتك هتظهر الإجابة الصحيحة للاتنين."
-          : "اختار وأكّد. صاحبك مش هيشوف اختيارك، والإجابة الصحيحة هتظهر بس لما الاتنين يجاوبوا.")
-      + '</p>';
+      + (waiting.length===0
+          ? "الكل أجاب خلاص — أول ما تؤكد إجابتك هتظهر الإجابة الصحيحة للجميع."
+          : "اختار وأكّد. محدش هيشوف اختيارك، والإجابة الصحيحة هتظهر بس لما الكل يجاوب.")
+      + '</p>' + hostForceHtml();
     $("coopConfirm").addEventListener("click",confirmCoopAnswer);
-  } else if(!coop.revealed){
+    wireForceReveal();
+  } else if(!revealed){
+    var pending=requiredPlayers().filter(function(p){return !p.locked;});
     $("coopAction").innerHTML=
       '<div class="notice info" style="text-align:center"><span class="dot wait pulse"></span>'
-      + 'إجابتك اتسجلت ومقفولة. مستني <b>'+esc(coop.peerName||"صاحبك")+'</b> يجاوب، '
-      + 'وأول ما يخلص هتظهر الإجابة الصحيحة والشرح للاتنين.</div>';
+      + 'إجابتك اتسجلت ومقفولة. مستني: <b>'
+      + esc(pending.map(function(p){return p.name+(p.connected?"":" (غير متصل)");}).join("، ") || "…")
+      + '</b> — وأول ما آخر واحد يخلص هتظهر الإجابة الصحيحة والشرح للجميع.</div>'
+      + hostForceHtml();
+    wireForceReveal();
   } else {
     renderReveal(q, order);
   }
 }
-function confirmCoopAnswer(){
-  if(coop.myChoice===null || coop.myLocked) return;
-  coop.myLocked=true;
-  send({t:"answer", idx:coop.idx, choice:coop.myChoice});
-  if(coop.peerLocked) revealAnswer();
-  else renderCoopQuestion();
+function hostForceHtml(){
+  if(coop.role!=="host" || coop.phase!=="question") return "";
+  var pending=requiredPlayers().filter(function(p){return !p.locked;});
+  if(!pending.length) return "";
+  return '<div class="btn-row"><button class="btn ghost" id="coopForceReveal" type="button">'
+    + 'كشف الإجابة الآن (لسه '+pending.length+' ما جاوبش)</button></div>'
+    + '<p class="muted small" style="text-align:center">استخدمها لو حد اتأخر أو انقطع — اللي ما جاوبش هيتحسب «لم يجب».</p>';
 }
-function revealAnswer(){
-  if(coop.revealed) return;
-  coop.revealed=true;
-  var q=coop.questions[coop.idx], order=coop.orders[coop.idx];
-  var cd=correctDisplay(q,order);
-  var hostChoice = coop.role==="host" ? coop.myChoice : coop.peerChoice;
-  var guestChoice = coop.role==="host" ? coop.peerChoice : coop.myChoice;
-  if(hostChoice===cd) coop.scores.host++;
-  if(guestChoice===cd) coop.scores.guest++;
-  coop.history.push({qid:q.id, order:order, hostChoice:hostChoice, guestChoice:guestChoice});
-  renderCoopQuestion();
+function wireForceReveal(){
+  var b=$("coopForceReveal");
+  if(b) b.addEventListener("click",function(){ revealAnswer(); });
+}
+function confirmCoopAnswer(){
+  if(coop.myChoice===null || coop.myLocked || coop.phase!=="question") return;
+  coop.myLocked=true;
+  if(coop.role==="host"){
+    var p=me(); p.choice=coop.myChoice; p.locked=true;
+    broadcastState();
+    renderCoopQuestion();
+    checkReveal();
+  } else {
+    var mine=me(); if(mine) mine.locked=true;
+    sendToHost({t:"answer", idx:coop.idx, choice:coop.myChoice});
+    renderCoopQuestion();
+  }
 }
 function renderReveal(q, order){
   var cd=correctDisplay(q,order);
-  var meOk=coop.myChoice===cd, peerOk=coop.peerChoice===cd;
-  function box(name, choice, ok){
-    return '<div class="reveal-box '+(ok?"good":"bad")+'"><b>'+esc(name)+'</b> '
-      + (ok?'<span class="ok-txt">✓ أصاب (+1)</span>':'<span class="bad-txt">✗ أخطأ</span>')
-      + '<br>اختار: '+esc(q.options[order[choice]])+'</div>';
-  }
-  var last = coop.idx+1>=coop.questions.length;
+  var last=coop.idx+1>=coop.questions.length;
+  var boxes=sortedPlayers().map(function(p){
+    var ok=p.choice!==null && p.choice!==undefined && p.choice===cd;
+    return '<div class="reveal-box '+(ok?"good":"bad")+'"><b>'+esc(p.name)
+      + (p.id===coop.myId?" (أنت)":"")+'</b> '
+      + (ok?'<span class="ok-txt">✓ أصاب (+1)</span>'
+           : (p.choice===null||p.choice===undefined
+               ? '<span class="bad-txt">لم يجب</span>'
+               : '<span class="bad-txt">✗ أخطأ</span>'))
+      + '<br>اختار: '+((p.choice===null||p.choice===undefined) ? "—" : esc(q.options[order[p.choice]]))
+      + ' · نقاطه: <b>'+p.score+'</b></div>';
+  }).join("");
   $("coopAction").innerHTML=
     '<div class="explain good"><b class="head">الإجابة الصحيحة: '
     + esc(q.options[q.answerIndex])+'</b>'+esc(q.explanation)+'</div>'
-    + '<div class="reveal-grid">'
-    + box(coop.myName+" (أنت)", coop.myChoice, meOk)
-    + box(coop.peerName||"صاحبك", coop.peerChoice, peerOk)
-    + '</div>'
+    + '<div class="reveal-grid">'+boxes+'</div>'
     + '<div class="btn-row"><button class="btn accent big" id="coopNext" type="button">'
     + (last ? "عرض النتيجة النهائية" : "السؤال التالي") + '</button>'
-    + '<button class="btn danger" id="coopQuit" type="button">إنهاء الجولة</button></div>'
-    + '<p class="muted small" style="text-align:center">أي واحد فيكم يضغط «التالي» هتنتقلوا مع بعض.</p>';
+    + '<button class="btn danger" id="coopQuit" type="button">مغادرة الجولة</button></div>'
+    + '<p class="muted small" style="text-align:center">أي مشارك يضغط «التالي» هتنتقلوا مع بعض.</p>';
   $("coopNext").addEventListener("click",function(){
-    if(last){ send({t:"finish"}); renderCoopResults(); }
-    else{
-      coop.idx++; clearTurn();
-      send({t:"next", idx:coop.idx});
-      renderCoopQuestion();
-    }
+    if(coop.role==="host") hostAdvance();
+    else sendToHost({t:"next-request", idx:coop.idx});
   });
   $("coopQuit").addEventListener("click",function(){ exitCoop(true); });
 }
 function renderCoopResults(){
-  coop.finished=true;
-  var my=coop.scores[coop.role];
-  var peer=coop.scores[coop.role==="host"?"guest":"host"];
-  var verdict = my>peer ? "كسبت الجولة — برافو عليك"
-    : my<peer ? (coop.peerName||"صاحبك")+" كسب الجولة دي — الجولة الجاية بتاعتك"
-    : "تعادل — انتوا الاتنين على نفس المستوى";
-  var hostName = coop.role==="host" ? coop.myName : (coop.peerName||"المضيف");
-  var guestName = coop.role==="host" ? (coop.peerName||"الضيف") : coop.myName;
+  var ranked=sortedPlayers();
+  var myRank=ranked.map(function(p){return p.id;}).indexOf(coop.myId)+1;
+  var verdict=ranked.length && ranked[0].id===coop.myId
+    ? "كسبت الجولة — برافو عليك"
+    : "ترتيبك "+myRank+" من "+ranked.length+" — الجولة الجاية بتاعتك";
+  if(ranked.length>1 && ranked[0].score===ranked[1].score && ranked[0].id===coop.myId)
+    verdict="تعادل في الصدارة — انتوا على نفس المستوى";
+  
   $("coopArea").innerHTML=
     '<div class="card" style="text-align:center"><h2>نتيجة الجولة</h2>'
-    + playersHtml(false).replace('class="players"','class="players"')
     + '<p style="font-size:1.15rem"><b>'+esc(verdict)+'</b></p>'
     + '<p class="muted">من '+coop.questions.length+' سؤالًا · '+esc(scopeLabel(coop.scope))+'</p>'
+    + '<div class="leaderboard">'
+    + ranked.map(function(p,i){
+        return '<div class="rank-row'+(p.id===coop.myId?" is-me":"")+'">'
+          + '<span class="medal rank-'+(i+1)+'">'+(i+1)+'</span>'
+          + avatarHtml(p.name)
+          + '<span class="pinfo"><span class="pname">'+esc(p.name)
+          + (p.id===coop.myId?' <span class="mini-badge me">أنت</span>':"")
+          + (p.host?' <span class="mini-badge host">المضيف</span>':"")
+          + '</span><span class="pstatus">'+(p.left?"غادر الجولة":p.connected?"متصل":"غير متصل")+'</span></span>'
+          + '<span class="pscore-num">'+p.score+'</span></div>';
+      }).join("")
+    + '</div>'
     + '<div class="btn-row"><button class="btn accent big" id="coopRematch" type="button">جولة جديدة بنفس الإعدادات</button>'
     + '<button class="btn danger" id="coopLeave" type="button">خروج</button></div>'
     + '<p class="muted small" id="coopRematchNote"></p></div>'
@@ -1231,27 +2265,27 @@ function renderCoopResults(){
     + coop.history.map(function(h,i){
         var q=BY_ID[h.qid]; if(!q) return "";
         var cd=correctDisplay(q,h.order);
-        function line(name,choice){
-          var ok=choice===cd;
-          return esc(name)+': <b class="'+(ok?"ok-txt":"bad-txt")+'">'
-            +esc(q.options[h.order[choice]])+(ok?" ✓":" ✗")+'</b>';
-        }
+        var lines=coop.players.map(function(p){
+          var c=h.choices[p.id];
+          if(c===null||c===undefined) return esc(p.name)+': <b class="bad-txt">لم يجب</b>';
+          var ok=c===cd;
+          return esc(p.name)+': <b class="'+(ok?"ok-txt":"bad-txt")+'">'
+            +esc(q.options[h.order[c]])+(ok?" ✓":" ✗")+'</b>';
+        }).join("<br>");
         return '<details class="review"><summary>'+(i+1)+'. '+esc(q.question)+'</summary>'
           + '<div class="body"><p class="muted small">'+esc(q.category)+'</p>'
-          + '<p>'+line(hostName,h.hostChoice)+'<br>'+line(guestName,h.guestChoice)
-          + '<br>الصحيحة: <b class="ok-txt">'+esc(q.options[q.answerIndex])+'</b></p>'
+          + '<p>'+lines+'<br>الصحيحة: <b class="ok-txt">'+esc(q.options[q.answerIndex])+'</b></p>'
           + '<p class="muted">'+esc(q.explanation)+'</p></div></details>';
       }).join("") + '</div>';
-  // show scores in the result players cards
-  var cards=$("coopArea").querySelectorAll(".player");
-  if(cards.length===2){
-    cards[0].insertAdjacentHTML("beforeend",'<div class="pscore">'+my+'</div>');
-    cards[1].insertAdjacentHTML("beforeend",'<div class="pscore">'+peer+'</div>');
+  if(coop.discNote){
+    var note=document.createElement("div");
+    note.className="notice err"; note.textContent=coop.discNote;
+    $("coopArea").firstChild.insertBefore(note, $("coopArea").firstChild.firstChild);
   }
   $("coopRematch").addEventListener("click",function(){
     if(coop.role==="host") startCoopRound();
     else{
-      send({t:"restart-request"});
+      sendToHost({t:"restart-request"});
       $("coopRematchNote").textContent="بعتنا طلب جولة جديدة للمضيف، استنى يبدأها…";
       $("coopRematch").disabled=true;
     }
@@ -1261,24 +2295,24 @@ function renderCoopResults(){
 }
 function showDisconnect(text){
   var slot=$("coopDisc");
-  if(!slot){ renderCoopQuestion(); slot=$("coopDisc"); }
   if(!slot) return;
   slot.innerHTML='<div class="notice err">'+esc(text)+'</div>'
     + '<div class="btn-row"><button class="btn accent" id="coopReconnect" type="button">إعادة الاتصال</button>'
     + '<button class="btn" id="coopNewRoom" type="button">إنهاء وبدء من جديد</button></div>';
   $("coopReconnect").addEventListener("click",function(){
+    coop.discNote="";
     if(coop.role==="guest"){
       $("joinCode").value=coop.code;
       joinAsGuest();
     } else {
-      // host: recreate peer with same room code so the guest can rejoin
       var state=coop;
       try{ if(state.peer) state.peer.destroy(); }catch(e){}
-      state.conn=null; state.connected=false; state.intentionalClose=false;
+      Object.keys(state.conns).forEach(function(pid){
+        var p=playerById(pid); if(p) p.connected=false;
+      });
+      state.conns={}; state.intentionalClose=false;
       coop=state;
       openHostPeer(0);
-      slot.innerHTML='<div class="notice info">الغرفة اتفتحت تاني بنفس الكود <b dir="ltr">'
-        +esc(coop.code)+'</b>. خلي صاحبك يدخل الكود أو يضغط إعادة الاتصال عنده.</div>';
     }
   });
   $("coopNewRoom").addEventListener("click",function(){ exitCoop(false); });
@@ -1292,11 +2326,15 @@ function showDisconnect(text){
     showView("coop");
     $("joinCode").value=room;
     coopMsg("وصلت من رابط دعوة لغرفة <b dir=\"ltr\">"+esc(room)
-      +"</b>. اكتب اسمك واضغط «انضمام للغرفة».","ok");
+      +"</b>. اكتب اسمك واضغط «انضمام للغرفة» — وتقدر تبعت الرابط لأصحابك كمان، الغرفة بتستقبل أي عدد.","ok");
     setTimeout(function(){ $("guestName").focus(); },300);
   }
 })();
-window.addEventListener("beforeunload",function(){ send({t:"bye"}); });
+window.addEventListener("beforeunload",function(){
+  if(!coop) return;
+  if(coop.role==="host") broadcast({t:"closed"});
+  else sendToHost({t:"bye"});
+});
 </script>
 </body>
 </html>
