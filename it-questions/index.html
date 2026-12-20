@@ -937,7 +937,9 @@ body{background:var(--bg);background-attachment:scroll}
 }
 
 /* ---------- saved questions (نجمة الحفظ) ---------- */
-.modes{grid-template-columns:repeat(5,1fr)}
+.modes{grid-template-columns:repeat(6,1fr)}
+.final-essay{width:100%;min-height:180px;padding:14px;border:2px solid var(--line);border-radius:14px;background:var(--surface);color:var(--text);font:inherit;line-height:1.8;resize:vertical}
+.final-model{white-space:pre-line;line-height:1.9}
 .ic.saved{background:var(--grad-warm)}
 .mode-card.saved-card.active{border-color:var(--accent2);box-shadow:var(--shadow-sm)}
 .mode-card.saved-card .go{color:var(--accent)}
@@ -1195,6 +1197,13 @@ html[data-theme="dark"] .badge.saved-badge{color:#2a1c04}
         <p>محاكاة حقيقية بمؤقّت وخريطة أسئلة، ونتيجة ومراجعة كاملة في الآخر.</p>
         <span class="go">ادخل الامتحان ←</span>
       </button>
+      <button class="mode-card" type="button" data-view="final" aria-pressed="false">
+        <span class="badge">جديد</span>
+        <span class="ic amber"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg></span>
+        <h3>امتحان الفاينل</h3>
+        <p>زي الامتحان الحقيقي بالظبط: 15 صح/خطأ + 15 اختيار من متعدد + سؤالين مقالي، في ساعتين.</p>
+        <span class="go">ابدأ الفاينل ←</span>
+      </button>
       <button class="mode-card" type="button" data-view="mistakes" aria-pressed="false">
         <span class="badge" id="mistakeBadge" hidden>0</span>
         <span class="ic violet"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></span>
@@ -1257,6 +1266,16 @@ html[data-theme="dark"] .badge.saved-badge{color:#2a1c04}
         <p class="muted small" id="examBest" style="margin:6px 0 0"></p>
       </div>
       <div id="examArea"></div>
+    </section>
+
+    <!-- ======= FINAL ======= -->
+    <section id="view-final" hidden aria-label="امتحان الفاينل">
+      <div class="card" id="finalSetup">
+        <h2>امتحان الفاينل — زي الحقيقي بالظبط</h2>
+        <p class="muted">الترتيب ثابت: <b>15 سؤال صح/خطأ</b>، وبعدهم <b>15 سؤال اختيار من متعدد</b> (4 اختيارات لكل سؤال)، وفي الآخر <b>سؤالين مقالي</b> من المحاضرتين 11 و12. الوقت <b>ساعتين</b>، والأسئلة بتتسحب عشوائيًا من البنك كل مرة تبدأ امتحان جديد. مفيش تصحيح وانت بتحل — النتيجة والمراجعة بعد التسليم.</p>
+        <div class="btn-row"><button class="btn primary big" id="finalStart" type="button">ابدأ امتحان الفاينل</button></div>
+      </div>
+      <div id="finalArea"></div>
     </section>
 
     <!-- ======= MISTAKES ======= -->
@@ -1549,7 +1568,7 @@ function showPage(page, opts){
 function showView(name){
   currentMode = name;
   if(currentPage!=="subject") showPage("subject",{keepScroll:true});
-  ["train","exam","mistakes","saved","coop"].forEach(function(v){
+  ["train","exam","final","mistakes","saved","coop"].forEach(function(v){
     $("view-"+v).hidden = v!==name;
   });
   document.querySelectorAll(".mode-card").forEach(function(t){
@@ -2324,6 +2343,145 @@ function finishExam(timeUp){
   window.scrollTo({top:0,behavior:"smooth"});
 }
 
+
+
+/* ================================================================
+   FINAL EXAM — 15 TF + 15 MCQ(4) + 2 essay, 2 hours
+================================================================ */
+var ESSAY_QUESTIONS = [{"lecture": "المحاضرة الحادية عشر", "question": "عرّف البنية التحتية لتكنولوجيا المعلومات، واشرح أهميتها داخل المنظمات.", "answer": "البنية التحتية لتكنولوجيا المعلومات (IT Infrastructure) هي مجموعة المكونات المادية والبرمجية والتكنولوجية والخدمات التي تستخدمها المنظمة لتشغيل وإدارة أنظمة المعلومات وتقديم الخدمات للمستخدمين. وتشمل:\n1.  Hardware: الأجهزة والمعدات.\n2.  Software: البرامج وأنظمة التشغيل.\n3.  Networks: الشبكات ووسائل الاتصال.\n4.  Storage: أنظمة تخزين البيانات.\n5.  IT Services: خدمات تكنولوجيا المعلومات.\n6.  تسهيل إدارة العمليات داخل المنظمة.\n7.  تحسين سرعة ودقة تبادل المعلومات.\n8.  دعم اتخاذ القرارات.\n9.  تقليل الوقت والتكاليف.\n10.  تحسين جودة الخدمات المقدمة.\n11.  دعم التحول الرقمي."}, {"lecture": "المحاضرة الحادية عشر", "question": "اشرح المكونات الأساسية للبنية التحتية لتكنولوجيا المعلومات.", "answer": "تتكون البنية التحتية من خمسة مكونات رئيسية:\n1.  الأجهزة Hardware: مثل أجهزة الكمبيوتر والخوادم والطابعات وأجهزة التخزين.\n2.  البرمجيات Software: مثل أنظمة التشغيل وقواعد البيانات والتطبيقات.\n3.  الشبكات Networks: مسؤولة عن ربط الأجهزة وتبادل البيانات.\n4.  التخزين Storage: يستخدم لحفظ البيانات واسترجاعها عند الحاجة.\n5.  الخدمات Services: تشمل الدعم الفني والصيانة وإدارة الأنظمة والأمن السيبراني."}, {"lecture": "المحاضرة الحادية عشر", "question": "اشرح المكونات الأساسية لوحدة المعالجة المركزية CPU ووظيفة كل مكون.", "answer": "تعتبر وحدة المعالجة المركزية (CPU) عقل الحاسب الآلي، وهي المسؤولة عن تنفيذ التعليمات ومعالجة البيانات. وتتكون من:\n1.  وحدة التحكم (CU) Control Unit: تتحكم في تنفيذ التعليمات وتنظم انتقال البيانات بين أجزاء الحاسب.\n2.  وحدة الحساب والمنطق ALU: تنفذ العمليات الحسابية مثل الجمع والطرح، والعمليات المنطقية مثل المقارنة.\n3.  السجلات Registers: وحدات تخزين صغيرة وسريعة داخل المعالج تستخدم للاحتفاظ بالبيانات والتعليمات مؤقتًا أثناء المعالجة.\n4.  الأنوية Cores: وحدات معالجة مستقلة داخل المعالج تساعد على تنفيذ مهام متعددة بكفاءة."}, {"lecture": "المحاضرة الحادية عشر", "question": "وضح أهمية اختيار مواصفات الحاسب الآلي المناسبة لطبيعة العمل.", "answer": "يجب اختيار مواصفات الحاسب وفقًا لطبيعة الاستخدام، لأن ذلك يؤثر في سرعة الأداء وكفاءة تشغيل البرامج والتكلفة. ومن أهم المواصفات:\n1.  نوع وسرعة المعالج.\n2.  حجم ذاكرة RAM.\n3.  سعة ونوع وحدة التخزين.\n4.  كفاءة بطاقة الرسوميات عند الحاجة.\n5.  نوع اللوحة الأم وإمكانية التحديث."}, {"lecture": "المحاضرة الحادية عشر", "question": "عرّف شبكات الحاسب، واشرح أهميتها داخل المؤسسات.", "answer": "شبكات الحاسب هي مجموعة من أجهزة الكمبيوتر والأجهزة الإلكترونية المتصلة ببعضها بهدف تبادل البيانات ومشاركة الموارد والخدمات. وتتمثل أهميتها في:\n1.  مشاركة الملفات والبيانات.\n2.  مشاركة الطابعات والأجهزة.\n3.  تسهيل الاتصال بين الموظفين.\n4.  توفير الوقت والتكاليف.\n5.  دعم العمل الجماعي."}, {"lecture": "المحاضرة الحادية عشر", "question": "اشرح أنواع شبكات الحاسب من حيث النطاق الجغرافي.", "answer": "تنقسم شبكات الحاسب حسب النطاق الجغرافي إلى:\n1.  LAN (Local Area Network): شبكة محلية تغطي مساحة محدودة مثل منزل أو مكتب أو مبنى جامعي.\n2.  MAN (Metropolitan Area Network): شبكة تغطي مدينة أو منطقة جغرافية واسعة نسبيًا.\n3.  WAN (Wide Area Network): شبكة واسعة تربط أجهزة وشبكات عبر مسافات جغرافية كبيرة، وقد تشمل دولًا وقارات."}, {"lecture": "المحاضرة الحادية عشر", "question": "اشرح مفهوم تخزين البيانات، ووضح أهميته في المؤسسات.", "answer": "تخزين البيانات هو عملية حفظ المعلومات والملفات والبيانات الرقمية على وسائط تخزين مختلفة بهدف الرجوع إليها واستخدامها عند الحاجة. وتكمن أهميته في:\n1.  المحافظة على بيانات المؤسسة.\n2.  تسهيل استرجاع المعلومات.\n3.  دعم اتخاذ القرارات.\n4.  توفير إمكانية مشاركة البيانات."}, {"lecture": "المحاضرة الحادية عشر", "question": "ما المقصود بالحوسبة السحابية Cloud Storage؟ وما أهم مميزاتها؟", "answer": "التخزين السحابي هو خدمة تسمح بحفظ البيانات على خوادم بعيدة متصلة بالإنترنت بدلًا من الاعتماد على جهاز المستخدم فقط. ومن مميزاته:\n1.  الوصول إلى البيانات من أي مكان.\n2.  سهولة مشاركة الملفات.\n3.  توفير مساحة التخزين المحلية.\n4.  إمكانية زيادة السعة حسب الحاجة."}, {"lecture": "المحاضرة الحادية عشر", "question": "وضح أهمية النسخ الاحتياطي Backup في إدارة البيانات.", "answer": "النسخ الاحتياطي هو إنشاء نسخة إضافية من البيانات وحفظها في مكان آخر بهدف استعادتها عند فقد البيانات الأصلية أو تلفها. وتكمن أهميته في:\n1.  حماية البيانات من الفقد.\n2.  استعادة المعلومات بعد الأعطال.\n3.  مواجهة الهجمات الإلكترونية.\n4.  ضمان استمرارية العمل.\n5.  تقليل الخسائر الناتجة عن الكوارث."}, {"lecture": "المحاضرة الحادية عشر", "question": "اشرح المقصود بتكامل مكونات البنية التحتية لتكنولوجيا المعلومات، مع ذكر مثال عملي.", "answer": "يقصد بتكامل البنية التحتية هو عمل جميع المكونات التكنولوجية معًا بصورة منظمة لتحقيق أهداف المؤسسة. ويشمل ذلك:\n1.  الأجهزة التي تنفذ العمليات.\n2.  البرمجيات التي تدير العمليات.\n3.  الشبكات التي تنقل البيانات.\n4.  وحدات التخزين التي تحفظ البيانات.\n5.  الخدمات التي تضمن التشغيل والصيانة.\n[غير واضح: سطر مقصوص أسفل الشاشة لا يمكن قراءته]"}, {"lecture": "المحاضرة الثانية عشر", "question": "عرّف عمارة نظم المعلومات.", "answer": "عمارة نظم المعلومات هي الهيكل التنظيمي والتقني الذي يوضح كيفية تنظيم وربط مكونات نظام المعلومات داخل المؤسسة، وكيفية انتقال البيانات ومعالجتها وتخزينها وتقديمها للمستخدمين."}, {"lecture": "المحاضرة الثانية عشر", "question": "اشرح نموذج Client-Server، موضحًا كيفية عمله.", "answer": "نموذج العميل والخادم (Client-Server) هو نموذج يعتمد على توزيع المهام بين جهاز العميل الذي يطلب الخدمة والخادم الذي يقدمها. وتتم آلية العمل كالتالي:\n1.  يرسل العميل طلبًا إلى الخادم.\n2.  يستقبل الخادم الطلب.\n3.  يعالج الخادم البيانات المطلوبة.\n4.  يسترجع البيانات من قاعدة البيانات عند الحاجة.\n5.  يرسل الخادم النتيجة إلى العميل."}, {"lecture": "المحاضرة الثانية عشر", "question": "وضح أهمية قواعد البيانات في عمارة نظم المعلومات.", "answer": "قواعد البيانات هي أنظمة تستخدم لتخزين البيانات وتنظيمها وإدارتها واسترجاعها. وتتمثل أهميتها في:\n1.  تنظيم البيانات بصورة مترابطة.\n2.  سهولة البحث والاستعلام.\n3.  تقليل تكرار البيانات.\n4.  المحافظة على دقة المعلومات."}, {"lecture": "المحاضرة الثانية عشر", "question": "وضح الفرق بين الإنترنت وشبكة الويب العالمية WWW.", "answer": "الإنترنت هو شبكة عالمية ضخمة تربط ملايين الأجهزة والشبكات ببعضها باستخدام بروتوكولات الاتصال. أما شبكة الويب العالمية (WWW) فهي خدمة تعمل من خلال الإنترنت، وتتيح للمستخدم الوصول إلى صفحات ومواقع الويب باستخدام المتصفحات."}, {"lecture": "المحاضرة الثانية عشر", "question": "وضح المقصود بالمحاكاة الافتراضية Virtualization، وما أهميتها في إدارة البنية التحتية؟", "answer": "المحاكاة الافتراضية هي تقنية تسمح بإنشاء موارد افتراضية، مثل أجهزة الخوادم أو أنظمة التشغيل، على جهاز مادي واحد باستخدام برامج متخصصة. أهميتها:\n1.  الاستفادة الأفضل من موارد الأجهزة.\n2.  تقليل عدد الخوادم المادية المطلوبة.\n3.  خفض تكاليف التشغيل.\n4.  تسهيل إدارة الأنظمة."}, {"lecture": "المحاضرة الثانية عشر", "question": "اشرح دور الذكاء الاصطناعي في تطوير البنية التحتية لتكنولوجيا المعلومات.", "answer": "يساعد الذكاء الاصطناعي في تطوير وإدارة البنية التحتية من خلال:\n1.  تحليل البيانات الضخمة.\n2.  اكتشاف الأعطال المتوقعة.\n3.  تحسين أداء الشبكات.\n4.  مراقبة الأنظمة بصورة ذكية."}, {"lecture": "المحاضرة الثانية عشر", "question": "وضح أهمية الدعم الفني Technical Support في إدارة خدمات تكنولوجيا المعلومات.", "answer": "الدعم الفني هو الخدمة المسؤولة عن مساعدة المستخدمين في حل المشكلات التقنية التي تواجههم أثناء استخدام الأجهزة والبرامج والشبكات. وتشمل مهامه:\n1.  استقبال شكاوى المستخدمين.\n2.  تشخيص الأعطال.\n3.  حل المشكلات التقنية.\n[غير واضح: سطر مقصوص أسفل الشاشة لا يمكن قراءته]"}, {"lecture": "المحاضرة الثانية عشر", "question": "وضح كيف يمكن تصميم بنية تحتية متكاملة لتكنولوجيا المعلومات داخل معهد تعليمي لتشغيل نظام تسجيل الطلاب وإعلان النتائج.", "answer": "يتطلب إنشاء نظام متكامل لتسجيل الطلاب وإعلان النتائج توفير مجموعة من المكونات التكنولوجية المترابطة:\n1.  الأجهزة Hardware: أجهزة الكمبيوتر الخاصة بالموظفين والطلاب والخوادم.\n2.  البرمجيات Software: نظام تسجيل الطلاب وإدارة النتائج.\n3.  الشبكات Networks: ربط أجهزة المستخدمين بالخوادم.\n4.  قواعد البيانات Database: تخزين بيانات الطلاب والمقررات والدرجات.\n5.  التخزين Storage: حفظ الملفات والبيانات والنسخ الاحتياطية.\n6.  الأمن Security: حماية بيانات الطلاب باستخدام الصلاحيات والتشفير والمصادقة.\n7.  الدعم الفني IT Support: معالجة الأعطال ومساعدة المستخدمين."}, {"lecture": "المحاضرة الثانية عشر", "question": "إذا تعرض خادم المؤسسة لعطل مفاجئ، فما الإجراءات التي يجب اتخاذها لضمان استمرارية العمل؟", "answer": "يجب اتخاذ الإجراءات التالية:\n1.  تحديد سبب العطل وتشخيص المشكلة.\n2.  إخطار فريق الدعم الفني والمسؤولين.\n3.  تشغيل خادم بديل إذا كان متاحًا.\n4.  استعادة البيانات من النسخ الاحتياطية عند الحاجة.\n5.  اختبار النظام والتأكد من سلامة البيانات.\n6.  إعادة تشغيل الخدمات ومتابعة الأداء.\n7.  تحليل السبب الجذري للعطل لمنع تكراره."}, {"lecture": "المحاضرة الثانية عشر", "question": "ناقش كيف تساهم البنية التحتية لتكنولوجيا المعلومات في تحقيق التحول الرقمي داخل المؤسسات.", "answer": "تساهم البنية التحتية في تحقيق التحول الرقمي من خلال توفير البيئة التكنولوجية اللازمة لتحويل العمليات التقليدية إلى عمليات إلكترونية. ويظهر ذلك من خلال:\n1.  استخدام الأنظمة الإلكترونية بدلًا من المعاملات الورقية.\n2.  الاعتماد على قواعد البيانات في إدارة المعلومات.\n3.  استخدام الشبكات في تبادل البيانات.\n4.  توظيف الحوسبة السحابية لتوفير الخدمات.\n5.  استخدام الذكاء الاصطناعي في تحليل البيانات.\n6.  تحسين جودة الخدمات وسرعة إنجاز الأعمال."}];
+var finalEx = null, finalTimer = null;
+function finalFmt(s){ s=Math.max(0,s); var h=Math.floor(s/3600), m=Math.floor(s%3600/60), r=s%60;
+  return h+":"+(m<10?"0":"")+m+":"+(r<10?"0":"")+r; }
+function paintFinalTimer(){ var t=$("finalTimer"); if(!t||!finalEx) return;
+  t.textContent="الوقت المتبقي: "+finalFmt(finalEx.left);
+  t.classList.toggle("low", finalEx.left<=300); }
+function finalAnsweredCount(){ if(!finalEx) return 0;
+  return finalEx.answers.filter(function(a){return a!==null;}).length
+       + finalEx.essayAnswers.filter(function(a){return a.trim().length>0;}).length; }
+$("finalStart").addEventListener("click", startFinal);
+function startFinal(){
+  var tf = shuffle(QUESTIONS.filter(function(q){return q.type==="tf";})).slice(0,15);
+  var mcq = shuffle(QUESTIONS.filter(function(q){return q.type==="mcq" && q.options.length===4;})).slice(0,15);
+  var qs = tf.concat(mcq);
+  var essays = shuffle(ESSAY_QUESTIONS).slice(0,2);
+  finalEx = {qs:qs, orders:qs.map(optionOrder),
+    answers:qs.map(function(){return null;}),
+    essays:essays, essayAnswers:["",""], idx:0, left:7200,
+    startedAt:Date.now(), finished:false, _attemptLogged:false};
+  $("finalSetup").hidden = true;
+  clearInterval(finalTimer);
+  finalTimer = setInterval(function(){
+    if(!finalEx || finalEx.finished) return;
+    finalEx.left--; paintFinalTimer();
+    if(finalEx.left<=0) finishFinal(true);
+  },1000);
+  renderFinal();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function finalSectionLabel(i){
+  if(i<15) return "السؤال الأول: صح / خطأ";
+  if(i<30) return "السؤال الثاني: اختيار من متعدد";
+  return "السؤال الثالث: مقالي";
+}
+function renderFinal(){
+  var area=$("finalArea"); if(!finalEx){ area.innerHTML=""; return; }
+  var i=finalEx.idx, total=32, answered=finalAnsweredCount();
+  var body="";
+  if(i<30){
+    var q=finalEx.qs[i], order=finalEx.orders[i];
+    body = qMetaHtml(q) + '<p class="qtext">'+esc(q.question)+'</p>'
+      + '<div id="finalOpts">'+optionsHtml(q,order,{selected:finalEx.answers[i],locked:false,reveal:false})+'</div>';
+  } else {
+    var e=finalEx.essays[i-30];
+    body = '<p class="muted small">'+esc(e.lecture)+' · سؤال مقالي '+(i-29)+' من 2</p>'
+      + '<p class="qtext">'+esc(e.question)+'</p>'
+      + '<textarea class="final-essay" id="finalEssayText" placeholder="اكتب إجابتك هنا...">'+esc(finalEx.essayAnswers[i-30])+'</textarea>';
+  }
+  var nav="";
+  for(var k=0;k<total;k++){
+    var done = k<30 ? finalEx.answers[k]!==null : finalEx.essayAnswers[k-30].trim().length>0;
+    nav += '<button type="button" data-fnav="'+k+'" class="'+(done?"answered ":"")+(k===i?"current":"")+'">'+(k+1)+'</button>';
+  }
+  area.innerHTML = '<div class="card q-card">'
+    + '<div class="session-head"><span>امتحان الفاينل · '+finalSectionLabel(i)+' · سؤال '+(i+1)+' من '+total
+    + ' · جاوبت على '+answered+' ولسه '+(total-answered)+'</span>'
+    + '<span class="timer" id="finalTimer"></span></div>'
+    + '<div class="bar" style="margin-bottom:16px" aria-hidden="true"><i style="width:'+Math.round(answered/total*100)+'%"></i></div>'
+    + body
+    + '<div class="navgrid">'+nav+'</div>'
+    + '<div class="btn-row">'
+    + '<button class="btn" id="finalPrev" type="button" '+(i===0?"disabled":"")+'>اللي قبله</button>'
+    + '<button class="btn" id="finalNext" type="button" '+(i===total-1?"disabled":"")+'>اللي بعده</button>'
+    + '<button class="btn primary" id="finalSubmit" type="button">سلّم الامتحان</button>'
+    + '</div><div id="finalConfirm"></div></div>';
+  paintFinalTimer();
+  area.querySelectorAll("[data-opt]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      finalEx.answers[finalEx.idx]=parseInt(btn.getAttribute("data-opt"),10);
+      if(finalEx.idx<31) finalEx.idx++;
+      renderFinal();
+    });
+  });
+  var ta=$("finalEssayText");
+  if(ta) ta.addEventListener("input",function(){ finalEx.essayAnswers[finalEx.idx-30]=ta.value; });
+  area.querySelectorAll("[data-fnav]").forEach(function(btn){
+    btn.addEventListener("click",function(){ finalEx.idx=parseInt(btn.getAttribute("data-fnav"),10); renderFinal(); });
+  });
+  $("finalPrev").addEventListener("click",function(){ finalEx.idx--; renderFinal(); });
+  $("finalNext").addEventListener("click",function(){ finalEx.idx++; renderFinal(); });
+  $("finalSubmit").addEventListener("click",function(){
+    var left=32-finalAnsweredCount();
+    if(left>0){
+      $("finalConfirm").innerHTML='<div class="notice warn">لسه فيه '+left+' سؤال من غير إجابة. متأكد إنك عايز تسلّم؟</div>'
+        +'<div class="btn-row"><button class="btn accent" id="finalSubmitYes" type="button">أيوه، سلّم</button>'
+        +'<button class="btn" id="finalSubmitNo" type="button">لا، هكمّل الحل</button></div>';
+      $("finalSubmitYes").addEventListener("click",function(){ finishFinal(false); });
+      $("finalSubmitNo").addEventListener("click",function(){ $("finalConfirm").innerHTML=""; });
+    } else finishFinal(false);
+  });
+}
+function finishFinal(timeUp){
+  if(!finalEx || finalEx.finished) return;
+  finalEx.finished=true; clearInterval(finalTimer);
+  var right=0, tfRight=0, mcqRight=0;
+  finalEx.qs.forEach(function(q,i){
+    var ok=finalEx.answers[i]!==null && finalEx.answers[i]===correctDisplay(q,finalEx.orders[i]);
+    if(ok){ right++; if(i<15) tfRight++; else mcqRight++; }
+    recordAnswer(q,ok);
+  });
+  finalEx.score=right;
+  var pct=Math.round(right/30*100);
+  var used=Math.round((Date.now()-finalEx.startedAt)/1000);
+  $("finalArea").innerHTML=
+    '<div class="card" style="text-align:center"><h2>'+(timeUp?"الوقت خلص — اتسلّم الامتحان":"نتيجة امتحان الفاينل")+'</h2>'
+    +'<div class="result-big">'+right+' / 30</div>'
+    +'<p class="muted">صح/خطأ: '+tfRight+' من 15 · اختيار من متعدد: '+mcqRight+' من 15 · النسبة '+pct+'% · الوقت اللي خدته '+finalFmt(used)+'</p>'
+    +'<p class="muted">المقالي مش بيتصحّح آليًا — قارن إجابتك بالإجابة النموذجية تحت.</p>'
+    +'<div class="btn-row"><button class="btn primary big" id="finalAgain" type="button">امتحان فاينل جديد</button>'
+    +'<button class="btn" id="finalToMistakes" type="button">راجع أخطائي ('+store.mistakes.length+')</button></div></div>'
+    +'<div class="card"><h3>مراجعة الصح/خطأ والاختيارات</h3>'
+    +finalEx.qs.map(function(q,i){
+        var order=finalEx.orders[i], cd=correctDisplay(q,order), mine=finalEx.answers[i], ok=mine===cd;
+        return '<details class="review"><summary><span class="'+(ok?"ok-txt":"bad-txt")+'">'+(ok?"✓":"✗")+'</span> '
+          +(i+1)+'. '+esc(q.question)+'</summary><div class="body">'
+          +'<p class="muted small">'+esc(q.category)+'</p>'
+          +'<p>إجابتك: '+(mine===null?'<b class="bad-txt">ما جاوبتش</b>':'<b class="'+(ok?"ok-txt":"bad-txt")+'">'+esc(q.options[order[mine]])+'</b>')
+          +'<br>الصح: <b class="ok-txt">'+esc(q.options[q.answerIndex])+'</b></p>'
+          +'<p class="muted">'+esc(q.explanation)+'</p>'
+          +'<div class="review-actions">'+saveBtnHtml(q,true)+'</div></div></details>';
+      }).join("")+'</div>'
+    +'<div class="card"><h3>المقالي — إجابتك والإجابة النموذجية</h3>'
+    +finalEx.essays.map(function(e,i){
+        return '<details class="review" open><summary>'+(31+i)+'. '+esc(e.question)+'</summary><div class="body">'
+          +'<p class="muted small">'+esc(e.lecture)+'</p>'
+          +'<h4>إجابتك:</h4><p class="final-model">'+(finalEx.essayAnswers[i].trim()?esc(finalEx.essayAnswers[i]):'<b class="bad-txt">ما كتبتش إجابة</b>')+'</p>'
+          +'<h4>الإجابة النموذجية:</h4><p class="final-model">'+esc(e.answer)+'</p>'
+          +'</div></details>';
+      }).join("")+'</div>';
+  $("finalAgain").addEventListener("click",function(){ startFinal(); });
+  $("finalToMistakes").addEventListener("click",function(){ showView("mistakes"); });
+  window.scrollTo({top:0,behavior:"smooth"});
+}
 
 /* ================================================================
    PLATFORM — subjects catalogue driving the home page.
@@ -3676,6 +3834,17 @@ window.addEventListener("beforeunload",function(){
                exam.answers[i] === correctDisplay(q, exam.orders[i])) right++;
           });
           logAttempt("exam", exam.qs.length, right);
+        }
+      }catch(e){}
+    };
+
+    var origFinishFinal = finishFinal;
+    finishFinal = function(timeUp){
+      origFinishFinal(timeUp);
+      try{
+        if(typeof finalEx !== "undefined" && finalEx && finalEx.finished && !finalEx._attemptLogged){
+          finalEx._attemptLogged = true;
+          logAttempt("final", 30, finalEx.score || 0);
         }
       }catch(e){}
     };
