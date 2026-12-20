@@ -1201,7 +1201,7 @@ html[data-theme="dark"] .badge.saved-badge{color:#2a1c04}
         <span class="badge">جديد</span>
         <span class="ic amber"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg></span>
         <h3>امتحان الفاينل</h3>
-        <p>زي الامتحان الحقيقي بالظبط: 15 صح/خطأ + 15 اختيار من متعدد + سؤالين مقالي، في ساعتين.</p>
+        <p>زي الامتحان الحقيقي بالظبط: 15 صح/خطأ + 15 اختيار من متعدد + سؤالين مقالي، في ساعتين. الدرجة من 50.</p>
         <span class="go">ابدأ الفاينل ←</span>
       </button>
       <button class="mode-card" type="button" data-view="mistakes" aria-pressed="false">
@@ -1273,6 +1273,7 @@ html[data-theme="dark"] .badge.saved-badge{color:#2a1c04}
       <div class="card" id="finalSetup">
         <h2>امتحان الفاينل — زي الحقيقي بالظبط</h2>
         <p class="muted">الترتيب ثابت: <b>15 سؤال صح/خطأ</b>، وبعدهم <b>15 سؤال اختيار من متعدد</b> (4 اختيارات لكل سؤال)، وفي الآخر <b>سؤالين مقالي</b> من المحاضرتين 11 و12. الوقت <b>ساعتين</b>، والأسئلة بتتسحب عشوائيًا من البنك كل مرة تبدأ امتحان جديد. مفيش تصحيح وانت بتحل — النتيجة والمراجعة بعد التسليم.</p>
+        <p class="muted"><b>توزيع الدرجات من 50:</b> الصح/خطأ 15 درجة (درجة لكل سؤال)، الاختيار من متعدد 15 درجة (درجة لكل سؤال)، وكل سؤال مقالي 10 درجات حسب قرب إجابتك من الإجابة النموذجية (15 + 15 + 10 + 10 = 50).</p>
         <div class="btn-row"><button class="btn primary big" id="finalStart" type="button">ابدأ امتحان الفاينل</button></div>
       </div>
       <div id="finalArea"></div>
@@ -2366,7 +2367,7 @@ function startFinal(){
   var essays = shuffle(ESSAY_QUESTIONS).slice(0,2);
   finalEx = {qs:qs, orders:qs.map(optionOrder),
     answers:qs.map(function(){return null;}),
-    essays:essays, essayAnswers:["",""], idx:0, left:7200,
+    essays:essays, essayAnswers:["",""], essayScores:[0,0], idx:0, left:7200,
     startedAt:Date.now(), finished:false, _attemptLogged:false};
   $("finalSetup").hidden = true;
   clearInterval(finalTimer);
@@ -2450,13 +2451,16 @@ function finishFinal(timeUp){
     recordAnswer(q,ok);
   });
   finalEx.score=right;
-  var pct=Math.round(right/30*100);
+  finalEx.objectiveScore=right; finalEx.tfScore=tfRight; finalEx.mcqScore=mcqRight;
+  if(!finalEx.essayScores) finalEx.essayScores=[0,0];
+  var pct=Math.round(right/50*100);
   var used=Math.round((Date.now()-finalEx.startedAt)/1000);
   $("finalArea").innerHTML=
     '<div class="card" style="text-align:center"><h2>'+(timeUp?"الوقت خلص — اتسلّم الامتحان":"نتيجة امتحان الفاينل")+'</h2>'
-    +'<div class="result-big">'+right+' / 30</div>'
-    +'<p class="muted">صح/خطأ: '+tfRight+' من 15 · اختيار من متعدد: '+mcqRight+' من 15 · النسبة '+pct+'% · الوقت اللي خدته '+finalFmt(used)+'</p>'
-    +'<p class="muted">المقالي مش بيتصحّح آليًا — قارن إجابتك بالإجابة النموذجية تحت.</p>'
+    +'<div class="result-big" id="finalTotalScore">'+right+' / 50</div>'
+    +'<p class="muted">صح/خطأ: '+tfRight+' من 15 · اختيار من متعدد: '+mcqRight+' من 15 · المقالي الأول: <span id="finalEssayScore0">0</span> من 10 · المقالي الثاني: <span id="finalEssayScore1">0</span> من 10</p>'
+    +'<p class="muted">النسبة: <span id="finalPct">'+pct+'</span>% · الوقت اللي خدته '+finalFmt(used)+'</p>'
+    +'<p class="muted">المقالي مش بيتصحّح آليًا — قيّم نفسك بنفسك تحت كل سؤال مقالي حسب قرب إجابتك من الإجابة النموذجية، والمجموع من 50 هيتحدّث على طول.</p>'
     +'<div class="btn-row"><button class="btn primary big" id="finalAgain" type="button">امتحان فاينل جديد</button>'
     +'<button class="btn" id="finalToMistakes" type="button">راجع أخطائي ('+store.mistakes.length+')</button></div></div>'
     +'<div class="card"><h3>مراجعة الصح/خطأ والاختيارات</h3>'
@@ -2476,8 +2480,24 @@ function finishFinal(timeUp){
           +'<p class="muted small">'+esc(e.lecture)+'</p>'
           +'<h4>إجابتك:</h4><p class="final-model">'+(finalEx.essayAnswers[i].trim()?esc(finalEx.essayAnswers[i]):'<b class="bad-txt">ما كتبتش إجابة</b>')+'</p>'
           +'<h4>الإجابة النموذجية:</h4><p class="final-model">'+esc(e.answer)+'</p>'
+          +'<div class="final-self-score"><label for="finalEssayRange'+i+'"><b>قيّم نفسك:</b> إجابتك قريبة من النموذجية قد إيه؟ اختار درجتك من 0 لـ10 حسب قرب إجابتك منها.</label>'
+          +'<div style="display:flex;align-items:center;gap:12px;margin-top:8px"><input type="range" id="finalEssayRange'+i+'" data-essay-score="'+i+'" min="0" max="10" step="0.5" value="0" style="flex:1" aria-label="درجة السؤال المقالي '+(i+1)+' من 10">'
+          +'<b><span id="finalEssayRangeVal'+i+'">0</span> / 10</b></div></div>'
           +'</div></details>';
       }).join("")+'</div>';
+  document.querySelectorAll("[data-essay-score]").forEach(function(rng){
+    rng.addEventListener("input",function(){
+      var i=parseInt(rng.getAttribute("data-essay-score"),10);
+      finalEx.essayScores[i]=parseFloat(rng.value)||0;
+      var total=finalEx.objectiveScore+finalEx.essayScores[0]+finalEx.essayScores[1];
+      finalEx.score=total;
+      var fmt=function(n){ return (Math.round(n*10)%10===0)?String(Math.round(n)):String(n); };
+      $("finalEssayRangeVal"+i).textContent=fmt(finalEx.essayScores[i]);
+      $("finalEssayScore"+i).textContent=fmt(finalEx.essayScores[i]);
+      $("finalTotalScore").textContent=fmt(total)+" / 50";
+      $("finalPct").textContent=Math.round(total/50*100);
+    });
+  });
   $("finalAgain").addEventListener("click",function(){ startFinal(); });
   $("finalToMistakes").addEventListener("click",function(){ showView("mistakes"); });
   window.scrollTo({top:0,behavior:"smooth"});
@@ -3844,7 +3864,7 @@ window.addEventListener("beforeunload",function(){
       try{
         if(typeof finalEx !== "undefined" && finalEx && finalEx.finished && !finalEx._attemptLogged){
           finalEx._attemptLogged = true;
-          logAttempt("final", 30, finalEx.score || 0);
+          logAttempt("final", 50, finalEx.score || 0);
         }
       }catch(e){}
     };
