@@ -2072,7 +2072,19 @@ function persistTrain(){
 function renderResume(){
   var box=$("resumeBox"); if(!box) return;
   var ts=validTrainSession(store.trainSession);
-  if(!ts || (ts.idx===0 && !ts.done && !ts.answered)){ box.innerHTML=""; return; }
+  if(!ts || (ts.idx===0 && !ts.done && !ts.answered)){
+    var remaining=QUESTIONS.filter(function(q){ return store.answers[q.id]===undefined; });
+    var answeredN=QUESTIONS.length-remaining.length;
+    if(answeredN>0 && remaining.length>0){
+      box.innerHTML='<div class="notice" style="margin-bottom:10px">انت جاوبت على <b>'+answeredN+' سؤال</b> لحد دلوقتي، ولسه فاضل <b>'+remaining.length+'</b>. كمّل من الأسئلة اللي لسه ما جاوبتهاش بس، من غير ما تعيد اللي خلصته.</div>'
+        +'<div class="btn-row" style="margin-bottom:10px"><button class="btn primary big" id="resumeRemainingBtn" type="button">كمّل الأسئلة اللي فاضلة ('+remaining.length+')</button></div>';
+      $("resumeRemainingBtn").addEventListener("click",function(){
+        showView("train");
+        startTraining(remaining,"تكملة من حيث وقفت",trainTimeCfg);
+      });
+    } else box.innerHTML="";
+    return;
+  }
   box.innerHTML='<div class="notice" style="margin-bottom:10px">عندك جولة تدريب واقفة عند <b>سؤال '+(ts.idx+1)+' من '+ts.ids.length+'</b>'
     +' (جاوبت '+ts.done+' · صح '+ts.right+'). كمّل من نفس المكان بنفس إجاباتك اللي فاتت.</div>'
     +'<div class="btn-row" style="margin-bottom:10px"><button class="btn primary big" id="resumeTrainBtn" type="button">كمّل من سؤال '+(ts.idx+1)+'</button>'
