@@ -958,6 +958,7 @@ html[data-theme="dark"] .badge.saved-badge{color:#2a1c04}
   .modes{grid-template-columns:repeat(2,1fr)}
   .mode-card.saved-card{grid-column:span 2}
 }
+textarea{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid var(--line,#ccc);background:var(--card,#fff);color:inherit;font:inherit;font-size:12px;word-break:break-all}
 </style>
 </head>
 <body>
@@ -1182,6 +1183,23 @@ html[data-theme="dark"] .badge.saved-badge{color:#2a1c04}
       <div class="dstat"><div class="num" id="dashAccuracy">—</div><div class="lbl">دقّة إجاباتك</div></div>
       <div class="dstat"><div class="num red" id="dashMistakes">0</div><div class="lbl">أخطاء مستنّية تراجعها</div></div>
       <div class="dstat"><div class="num amber" id="dashExam">—</div><div class="lbl" id="dashExamLbl">آخر نتيجة امتحان تجريبي</div></div>
+    </section>
+
+    <section class="card" id="progressCard" aria-label="تقدمي ونقله لجهاز تاني" style="margin:14px 0">
+      <h2 style="margin-top:0">تقدمي — كمّل من أي جهاز</h2>
+      <p class="muted small">تقدّمك بيتحفظ تلقائيًا على الجهاز ده وانت بتحل، ولو قفلت ورجعت هتلاقي زر «كمّل» يرجّعك لنفس السؤال. ولو عايز تكمّل على جهاز تاني: انسخ كود التقدم من هنا، وافتح المنصة على الجهاز التاني والصق الكود تحت واضغط استيراد — هيرجع موضعك وإجاباتك والأسئلة المحفوظة وأخطائك زي ما هي، من غير حسابات.</p>
+      <div id="resumeBox"></div>
+      <div class="btn-row">
+        <button class="btn primary" id="copyProgressBtn" type="button">انسخ كود التقدم</button>
+      </div>
+      <div class="field" style="margin-top:10px"><label for="progressCodeOut">كود تقدمك (انسخه وابعه لنفسك أو الصقه على الجهاز التاني)</label>
+        <textarea id="progressCodeOut" rows="3" readonly dir="ltr" placeholder="اضغط «انسخ كود التقدم» وهيظهر الكود هنا"></textarea></div>
+      <div class="field" style="margin-top:10px"><label for="progressCodeIn">عندك كود من جهاز تاني؟ الصقه هنا</label>
+        <textarea id="progressCodeIn" rows="3" dir="ltr" placeholder="الصق كود التقدم هنا"></textarea></div>
+      <div class="btn-row">
+        <button class="btn" id="importProgressBtn" type="button">استيراد التقدم</button>
+      </div>
+      <p class="muted small" id="progressMsg" aria-live="polite" style="margin:8px 0 0"></p>
     </section>
 
     <div class="modes" role="group" aria-label="أوضاع المذاكرة">
@@ -1443,7 +1461,7 @@ function groupOf(q){
 }
 
 /* ---------- local progress ---------- */
-var store = {answers:{},mistakes:[],saved:[],examBest:null,examLast:null,theme:null,name:""};
+var store = {answers:{},mistakes:[],saved:[],examBest:null,examLast:null,theme:null,name:"",trainSession:null};
 try{
   var raw = localStorage.getItem("itinfra-quiz-v1");
   if(raw){ var p=JSON.parse(raw); for(var k in store) if(p[k]!==undefined) store[k]=p[k]; }
@@ -1451,6 +1469,21 @@ try{
 if(!Array.isArray(store.saved)) store.saved=[];
 store.saved = store.saved.filter(function(id,i){ return BY_ID[id] && store.saved.indexOf(id)===i; });
 function saveStore(){ try{ localStorage.setItem("itinfra-quiz-v1",JSON.stringify(store)); }catch(e){} }
+function validTrainSession(ts){
+  if(!ts || !Array.isArray(ts.ids) || !ts.ids.length) return null;
+  var ids = ts.ids.filter(function(id){ return BY_ID[id]; });
+  if(ids.length!==ts.ids.length) return null;
+  var idx = Math.max(0, Math.min(ids.length-1, parseInt(ts.idx,10)||0));
+  return {ids:ids,
+    orders:(Array.isArray(ts.orders)&&ts.orders.length===ids.length)?ts.orders:ids.map(function(id){return BY_ID[id].options.map(function(_,i){return i;});}),
+    idx:idx, answered:!!ts.answered,
+    choice:(ts.choice===undefined?null:ts.choice), timedOut:!!ts.timedOut,
+    right:parseInt(ts.right,10)||0, done:parseInt(ts.done,10)||0,
+    title:ts.title||"تدريب فردي",
+    time:(ts.time&&ts.time.mode)?ts.time:{mode:"none",perSec:45,totalMin:30},
+    qLeft:ts.qLeft, totalLeft:ts.totalLeft, updatedAt:ts.updatedAt||null};
+}
+store.trainSession = validTrainSession(store.trainSession);
 function recordAnswer(q, correct){
   store.answers[q.id] = !!correct;
   var i = store.mistakes.indexOf(q.id);
@@ -1508,6 +1541,7 @@ function refreshProgress(){
       + (store.examLast!=null ? " · آخر نتيجة: "+store.examLast+"%" : "")
     : "";
   renderMistakesList();
+  if(typeof renderResume==="function") renderResume();
   if(typeof renderUnits==="function") renderUnits();
   if(!$("page-home").hidden && typeof renderSubjects==="function") renderSubjects();
 }
@@ -2023,14 +2057,164 @@ function ensureTrainClock(){
     }
   },1000);
 }
+function persistTrain(){
+  if(!train || train.idx>=train.qs.length){ store.trainSession=null; }
+  else{
+    store.trainSession = {ids:train.qs.map(function(q){return q.id;}),
+      orders:train.orders, idx:train.idx, answered:train.answered,
+      choice:(train.choice===undefined?null:train.choice), timedOut:!!train.timedOut,
+      right:train.right, done:train.done, title:train.title, time:train.time,
+      qLeft:train.qLeft, totalLeft:train.totalLeft, updatedAt:Date.now()};
+  }
+  saveStore();
+  if(typeof renderResume==="function") renderResume();
+}
+function renderResume(){
+  var box=$("resumeBox"); if(!box) return;
+  var ts=validTrainSession(store.trainSession);
+  if(!ts || (ts.idx===0 && !ts.done && !ts.answered)){ box.innerHTML=""; return; }
+  box.innerHTML='<div class="notice" style="margin-bottom:10px">عندك جولة تدريب واقفة عند <b>سؤال '+(ts.idx+1)+' من '+ts.ids.length+'</b>'
+    +' (جاوبت '+ts.done+' · صح '+ts.right+'). كمّل من نفس المكان بنفس إجاباتك اللي فاتت.</div>'
+    +'<div class="btn-row" style="margin-bottom:10px"><button class="btn primary big" id="resumeTrainBtn" type="button">كمّل من سؤال '+(ts.idx+1)+'</button>'
+    +'<button class="btn" id="discardTrainBtn" type="button">ابدأ من الأول وسيب الجولة دي</button></div>';
+  $("resumeTrainBtn").addEventListener("click",resumeTraining);
+  $("discardTrainBtn").addEventListener("click",function(){
+    store.trainSession=null; saveStore(); renderResume();
+    $("progressMsg").textContent="تمام، مسحنا الجولة الواقفة. إجاباتك وإحصائياتك العامة لسه محفوظة.";
+  });
+}
+function resumeTraining(){
+  var ts=validTrainSession(store.trainSession);
+  if(!ts) return;
+  stopTrainClock();
+  train={qs:ts.ids.map(function(id){return BY_ID[id];}), orders:ts.orders, idx:ts.idx,
+    answered:ts.answered, choice:ts.choice, timedOut:ts.timedOut,
+    right:ts.right, done:ts.done, title:ts.title, time:ts.time,
+    qLeft:(ts.qLeft!=null?ts.qLeft:ts.time.perSec),
+    totalLeft:(ts.totalLeft!=null?ts.totalLeft:ts.time.totalMin*60), timeUpTotal:false};
+  showView("train");
+  renderTrain();
+  $("trainArea").scrollIntoView({behavior:"smooth",block:"start"});
+}
+/* ---------- نقل التقدم بين الأجهزة بكود ---------- */
+function qIndex(id){ return QUESTIONS.findIndex(function(q){return q.id===id;}); }
+function encodeProgressCode(st){
+  var B=[];
+  function u16(n){ n=Math.max(0,Math.min(65535,Math.round(n||0))); B.push(n>>8,n&255); }
+  function utf8(str){ var e=unescape(encodeURIComponent(str||""));
+    B.push(Math.min(255,e.length));
+    for(var i=0;i<Math.min(255,e.length);i++) B.push(e.charCodeAt(i)); }
+  B.push(2);
+  for(var i=0;i<QUESTIONS.length;i+=4){ var byte=0;
+    for(var j=0;j<4;j++){ var q=QUESTIONS[i+j]; var v=0;
+      if(q && st.answers[q.id]!==undefined) v=st.answers[q.id]?1:2;
+      byte|=(v<<(6-2*j)); }
+    B.push(byte); }
+  [st.mistakes||[],st.saved||[]].forEach(function(list){
+    var idx=list.map(qIndex).filter(function(x){return x>=0;});
+    u16(idx.length); idx.forEach(u16); });
+  B.push(st.examBest==null?0:st.examBest+1, st.examLast==null?0:st.examLast+1);
+  utf8(st.name||"");
+  var ts=validTrainSession(st.trainSession);
+  if(!ts){ B.push(0); }
+  else{
+    B.push(1); u16(ts.ids.length);
+    ts.ids.forEach(function(id){ u16(qIndex(id)); });
+    ts.orders.forEach(function(o){ var byte=0;
+      o.forEach(function(v,j){ byte|=((v&3)<<(6-2*j)); }); B.push(byte); });
+    u16(ts.idx); u16(ts.done); u16(ts.right);
+    B.push(ts.answered?1:0, ts.choice==null?255:ts.choice, ts.timedOut?1:0);
+    B.push(ts.time.mode==="per"?1:(ts.time.mode==="total"?2:0));
+    u16(ts.time.perSec); u16(ts.time.totalMin); u16(ts.qLeft); u16(ts.totalLeft);
+    utf8(ts.title||"تدريب فردي");
+  }
+  var bin=""; for(var k=0;k<B.length;k+=8192)
+    bin+=String.fromCharCode.apply(null,B.slice(k,k+8192));
+  return "ITQ2."+btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function decodeProgressCode(code){
+  code=String(code||"").trim();
+  if(code.indexOf("ITQ2.")!==0) throw new Error("bad prefix");
+  var b64=code.slice(5).replace(/-/g,"+").replace(/_/g,"/");
+  while(b64.length%4) b64+="=";
+  var bin=atob(b64), B=[], pos=0;
+  for(var i=0;i<bin.length;i++) B.push(bin.charCodeAt(i));
+  function rd(){ if(pos>=B.length) throw new Error("short"); return B[pos++]; }
+  function u16(){ return (rd()<<8)|rd(); }
+  function utf8(){ var n=rd(), e="";
+    for(var i=0;i<n;i++) e+=String.fromCharCode(rd());
+    return decodeURIComponent(escape(e)); }
+  if(rd()!==2) throw new Error("bad version");
+  var answers={};
+  for(var i=0;i<QUESTIONS.length;i+=4){ var byte=rd();
+    for(var j=0;j<4;j++){ var q=QUESTIONS[i+j]; if(!q) continue;
+      var v=(byte>>(6-2*j))&3;
+      if(v===1) answers[q.id]=true; else if(v===2) answers[q.id]=false; } }
+  function idList(){ var n=u16(), out=[];
+    for(var i=0;i<n;i++){ var q=QUESTIONS[u16()]; if(q) out.push(q.id); }
+    return out; }
+  var mistakes=idList(), saved=idList();
+  var eb=rd(), el=rd(), name=utf8(), ts=null;
+  if(rd()===1){
+    var n=u16(), ids=[], orders=[];
+    for(var i=0;i<n;i++){ var q=QUESTIONS[u16()]; if(!q) throw new Error("bad id"); ids.push(q.id); }
+    for(var i=0;i<n;i++){ var byte=rd(), o=[], len=BY_ID[ids[i]].options.length;
+      for(var j=0;j<len;j++) o.push((byte>>(6-2*j))&3);
+      orders.push(o); }
+    var idx=u16(), done=u16(), right=u16();
+    var answered=!!rd(), choice=rd(), timedOut=!!rd(), tm=rd();
+    var perSec=u16(), totalMin=u16(), qLeft=u16(), totalLeft=u16(), title=utf8();
+    ts=validTrainSession({ids:ids,orders:orders,idx:idx,answered:answered,
+      choice:(choice===255?null:choice),timedOut:timedOut,right:right,done:done,
+      title:title,time:{mode:(tm===1?"per":(tm===2?"total":"none")),perSec:perSec,totalMin:totalMin},
+      qLeft:qLeft,totalLeft:totalLeft});
+    if(!ts) throw new Error("bad session");
+  }
+  return {answers:answers,mistakes:mistakes,saved:saved,
+    examBest:eb?eb-1:null, examLast:el?el-1:null, name:name, trainSession:ts};
+}
+(function(){
+  var copyBtn=$("copyProgressBtn"), impBtn=$("importProgressBtn");
+  if(!copyBtn||!impBtn) return;
+  copyBtn.addEventListener("click",function(){
+    var code=encodeProgressCode(store);
+    var out=$("progressCodeOut"); out.value=code;
+    function done(ok){ $("progressMsg").textContent= ok
+      ? "اتنسخ كود تقدمك. الصقه في خانة الاستيراد على الجهاز التاني وهتكمّل من نفس السؤال."
+      : "الكود ظهر في الخانة اللي فوق — حدّده وانسخه بنفسك والصقه على الجهاز التاني."; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(code).then(function(){done(true);},function(){
+        out.focus(); out.select(); done(false); });
+    }else{ out.focus(); out.select();
+      try{ done(document.execCommand("copy")); }catch(e){ done(false); } }
+  });
+  impBtn.addEventListener("click",function(){
+    try{
+      var st=decodeProgressCode($("progressCodeIn").value);
+      store.answers=st.answers; store.mistakes=st.mistakes; store.saved=st.saved;
+      store.examBest=st.examBest; store.examLast=st.examLast;
+      if(st.name) store.name=st.name;
+      store.trainSession=st.trainSession;
+      saveStore(); refreshProgress(); renderResume();
+      var ts=st.trainSession;
+      $("progressMsg").textContent="تمام، استوردنا تقدمك: "+Object.keys(st.answers).length
+        +" إجابة محفوظة"+(ts?("، وجولة التدريب واقفة عند سؤال "+(ts.idx+1)+" من "+ts.ids.length+" — اضغط «كمّل من سؤال "+(ts.idx+1)+"» فوق عشان تكمّل من نفس المكان.") : ".");
+      $("progressCard").scrollIntoView({behavior:"smooth",block:"start"});
+    }catch(e){
+      $("progressMsg").textContent="الكود ده مش سليم — اتأكد إنك نسخته كله من أوله لآخره من غير ما ينقص منه حاجة، وجرّب تاني.";
+    }
+  });
+  renderResume();
+})();
 function startTraining(pool, title, timeCfg){
   if(!pool.length) return;
   stopTrainClock();
   var qs = shuffle(pool);
   var cfg = timeCfg ? cloneTimeCfg(timeCfg) : defaultTimeCfg("none");
-  train = {qs:qs, orders:qs.map(optionOrder), idx:0, answered:false,
+  train = {qs:qs, orders:qs.map(optionOrder), idx:0, answered:false, choice:null, timedOut:false,
            right:0, done:0, title:title||"تدريب", time:cfg,
            qLeft:cfg.perSec, totalLeft:cfg.totalMin*60, timeUpTotal:false};
+  persistTrain();
   renderTrain();
   $("trainArea").scrollIntoView({behavior:"smooth",block:"start"});
 }
@@ -2042,6 +2226,7 @@ function renderTrain(){
   if(!train){ area.innerHTML=""; return; }
   if(train.idx >= train.qs.length){
     stopTrainClock();
+    if(store.trainSession){ store.trainSession=null; saveStore(); renderResume(); }
     var pct = train.done ? Math.round(train.right/train.done*100) : 0;
     area.innerHTML = '<div class="card" style="text-align:center">'
       + '<h2>خلصت الجولة</h2><div class="result-big">'+pct+'%</div>'
@@ -2072,17 +2257,26 @@ function renderTrain(){
   });
   ensureTrainClock();
   $("trainSkip").addEventListener("click",function(){
-    train.idx++; train.answered=false; train.qLeft=train.time.perSec; renderTrain();
+    train.idx++; train.answered=false; train.choice=null; train.timedOut=false;
+    train.qLeft=train.time.perSec; persistTrain(); renderTrain();
   });
+  if(train.answered) paintTrainAnswer(train.choice, train.timedOut);
   $("trainStop").addEventListener("click",function(){ train.idx=train.qs.length; renderTrain(); });
 }
 function answerTrain(choice, timedOut){
   if(!train || train.answered) return;
-  train.answered = true;
+  train.answered = true; train.choice = choice; train.timedOut = !!timedOut;
   var q = train.qs[train.idx], order = train.orders[train.idx];
   var correct = !timedOut && choice === correctDisplay(q,order);
   train.done++; if(correct) train.right++;
   recordAnswer(q, correct);
+  persistTrain();
+  paintTrainAnswer(choice, timedOut);
+  var nb=$("trainNext"); if(nb) nb.focus();
+}
+function paintTrainAnswer(choice, timedOut){
+  var q = train.qs[train.idx], order = train.orders[train.idx];
+  var correct = !timedOut && choice === correctDisplay(q,order);
   var sc=$("trainScore"); if(sc) sc.textContent="صح: "+train.right+" / "+train.done;
   $("trainOpts").innerHTML = optionsHtml(q,order,
     {reveal:true,myChoice:choice,peerChoice:null,myName:"إجابتك"});
@@ -2097,9 +2291,9 @@ function answerTrain(choice, timedOut){
     + (train.idx+1<train.qs.length ? "السؤال اللي بعده" : "شوف النتيجة") + '</button></div>';
   var skip=$("trainSkip"); if(skip) skip.disabled=true;
   $("trainNext").addEventListener("click",function(){
-    train.idx++; train.answered=false; train.qLeft=train.time.perSec; renderTrain();
+    train.idx++; train.answered=false; train.choice=null; train.timedOut=false;
+    train.qLeft=train.time.perSec; persistTrain(); renderTrain();
   });
-  $("trainNext").focus();
 }
 
 /* ================================================================
