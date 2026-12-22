@@ -124,6 +124,32 @@ html[data-theme="dark"] .btn.accent{color:#2a1c04}
 .bar>i{display:block;height:100%;background:var(--grad);border-radius:999px;transition:width .5s ease}
 .badge{background:var(--bad);color:#fff;border-radius:999px;padding:0 9px;font-size:.82rem;font-weight:800}
 
+/* ---------- study plan (todo list) ---------- */
+.plan-progress{display:flex;align-items:center;gap:12px;margin:10px 0 16px}
+.plan-progress .bar{flex:1}
+.plan-progress .plan-count{font-weight:800;white-space:nowrap}
+.plan-day{border:1.5px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:14px;background:var(--surface2)}
+.plan-day.is-today{border-color:var(--brand2);background:var(--brand-soft)}
+.plan-day.is-late{border-color:var(--accent2)}
+.plan-day.is-done{opacity:.75}
+.plan-day-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.plan-day-head h3{margin:0;font-size:1.12rem}
+.plan-badge{border-radius:999px;padding:2px 12px;font-size:.82rem;font-weight:800;background:var(--surface3);color:var(--muted)}
+.plan-badge.today{background:var(--brand);color:var(--brand-ink)}
+.plan-badge.late{background:var(--accent-soft);color:var(--accent)}
+.plan-badge.done{background:var(--good-soft);color:var(--good)}
+.plan-day .plan-sub{color:var(--muted);font-size:.92rem;margin:0 0 10px}
+.plan-tasks{list-style:none;margin:0;padding:0}
+.plan-task{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);
+  border-radius:13px;background:var(--surface);margin-bottom:8px}
+.plan-task input[type="checkbox"]{width:24px;height:24px;flex:none;accent-color:var(--brand);cursor:pointer;margin:0}
+.plan-task .plan-task-text{flex:1;font-weight:600;line-height:1.55;cursor:pointer}
+.plan-task.done .plan-task-text{text-decoration:line-through;color:var(--faint)}
+.plan-task.done{border-color:var(--good);background:var(--good-soft)}
+.plan-task .btn{flex:none;padding:7px 16px;font-size:.92rem}
+.plan-day .btn-row{margin-top:12px}
+@media (max-width:560px){.plan-task{flex-wrap:wrap}.plan-task .btn{width:100%}}
+
 /* ---------- page transitions ---------- */
 .page{animation:pageIn .38s ease both}
 @keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -1185,6 +1211,12 @@ textarea{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border
       <div class="dstat"><div class="num amber" id="dashExam">—</div><div class="lbl" id="dashExamLbl">آخر نتيجة امتحان تجريبي</div></div>
     </section>
 
+    <section class="card" id="studyPlanCard" aria-label="خطة المذاكرة لحد الامتحان" style="margin:14px 0" hidden>
+      <h2 style="margin-top:0">خطة المذاكرة لحد الامتحان</h2>
+      <p class="muted small">امشِ على المهام بالترتيب من فوق لتحت، وعلّم على كل مهمة تخلصها. علاماتك بتتحفظ على الجهاز ده وبتفضل موجودة لو قفلت الصفحة ورجعت.</p>
+      <div id="studyPlanBox"></div>
+    </section>
+
     <section class="card" id="progressCard" aria-label="تقدمي ونقله لجهاز تاني" style="margin:14px 0">
       <h2 style="margin-top:0">تقدمي — كمّل من أي جهاز</h2>
       <p class="muted small">تقدّمك بيتحفظ تلقائيًا على الجهاز ده وانت بتحل، ولو قفلت ورجعت هتلاقي زر «كمّل» يرجّعك لنفس السؤال. ولو عايز تكمّل على جهاز تاني: انسخ كود التقدم من هنا، وافتح المنصة على الجهاز التاني والصق الكود تحت واضغط استيراد — هيرجع موضعك وإجاباتك والأسئلة المحفوظة وأخطائك زي ما هي، من غير حسابات.</p>
@@ -1481,13 +1513,14 @@ function groupOf(q){
 }
 
 /* ---------- local progress ---------- */
-var store = {answers:{},mistakes:[],saved:[],examBest:null,examLast:null,theme:null,name:"",trainSession:null};
+var store = {answers:{},mistakes:[],saved:[],examBest:null,examLast:null,theme:null,name:"",trainSession:null,planDone:{}};
 function loadStore(){
-  var fresh = {answers:{},mistakes:[],saved:[],examBest:null,examLast:null,theme:store.theme,name:store.name||"",trainSession:null};
+  var fresh = {answers:{},mistakes:[],saved:[],examBest:null,examLast:null,theme:store.theme,name:store.name||"",trainSession:null,planDone:{}};
   try{
     var raw = localStorage.getItem(SUBJECT_DATA[currentSubjectId].storeKey);
     if(raw){ var p=JSON.parse(raw); for(var k in fresh) if(p[k]!==undefined) fresh[k]=p[k]; }
   }catch(e){}
+  if(!fresh.planDone || typeof fresh.planDone!=="object" || Array.isArray(fresh.planDone)) fresh.planDone={};
   if(!Array.isArray(fresh.saved)) fresh.saved=[];
   fresh.saved = fresh.saved.filter(function(id,i){ return BY_ID[id] && fresh.saved.indexOf(id)===i; });
   fresh.mistakes = (Array.isArray(fresh.mistakes)?fresh.mistakes:[]).filter(function(id){ return BY_ID[id]; });
@@ -2918,6 +2951,7 @@ function setSubject(id){
   var subj=SUBJECTS.filter(function(x){return x.id===id;})[0];
   if(chip&&subj) chip.textContent=examCountdownFor(subj);
   refreshProgress(); renderUnits(); renderSubjects();
+  if(typeof renderStudyPlan==="function") renderStudyPlan();
 }
 function renderSubjects(){
   var q = ($("subjectSearch").value||"").trim();
@@ -3003,6 +3037,150 @@ $("subjectSearch").addEventListener("input",function(){
     btn.addEventListener("click",function(){ jumpToUnit(btn.getAttribute("data-jump")); });
   });
 });
+
+
+/* ---------- study plan: strategic management todo list ---------- */
+var STUDY_PLAN = [
+  {date:"2026-12-22", label:"الثلاثاء 22 ديسمبر", sub:"المحاضرات 1 و2 و3 · 90 سؤال",
+   units:["المحاضرة 1: المفاهيم الحديثة","المحاضرة 2: نظريات ومداخل الاستراتيجية","المحاضرة 3: البيئة الخارجية"],
+   tasks:[
+     {id:"d1-l1", text:"حل وحدة المحاضرة 1: المفاهيم الحديثة (30 سؤال) في التدريب", unit:"المحاضرة 1: المفاهيم الحديثة"},
+     {id:"d1-l2", text:"حل وحدة المحاضرة 2: نظريات ومداخل الاستراتيجية (30 سؤال) في التدريب", unit:"المحاضرة 2: نظريات ومداخل الاستراتيجية"},
+     {id:"d1-l3", text:"حل وحدة المحاضرة 3: البيئة الخارجية (30 سؤال) في التدريب", unit:"المحاضرة 3: البيئة الخارجية"},
+     {id:"d1-review", text:"راجع أخطاء النهاردة، واحفظ بالنجمة أي سؤال وقفت فيه عشان ترجع له", action:"mistakes", btn:"راجع أخطائي"}
+   ]},
+  {date:"2026-12-23", label:"الأربعاء 23 ديسمبر", sub:"المحاضرات 4 و5 و6 · 90 سؤال",
+   units:["المحاضرة 4: البيئة الداخلية","المحاضرة 5: الرؤية والرسالة والأهداف","المحاضرة 6: الذكاء الاصطناعي في صياغة الاستراتيجية"],
+   tasks:[
+     {id:"d2-l4", text:"حل وحدة المحاضرة 4: البيئة الداخلية (30 سؤال) في التدريب", unit:"المحاضرة 4: البيئة الداخلية"},
+     {id:"d2-l5", text:"حل وحدة المحاضرة 5: الرؤية والرسالة والأهداف (30 سؤال) في التدريب", unit:"المحاضرة 5: الرؤية والرسالة والأهداف"},
+     {id:"d2-l6", text:"حل وحدة المحاضرة 6: الذكاء الاصطناعي في صياغة الاستراتيجية (30 سؤال) في التدريب", unit:"المحاضرة 6: الذكاء الاصطناعي في صياغة الاستراتيجية"},
+     {id:"d2-review", text:"راجع أخطاء النهاردة، واحفظ بالنجمة أي سؤال وقفت فيه عشان ترجع له", action:"mistakes", btn:"راجع أخطائي"}
+   ]},
+  {date:"2026-12-24", label:"الخميس 24 ديسمبر", sub:"المحاضرات 8 و9 و10 · 90 سؤال",
+   units:["المحاضرة 8: تنفيذ الاستراتيجية","المحاضرة 9: تصميم ورقابة الاستراتيجية","المحاضرة 10: الاستراتيجية الوظيفية واستراتيجية الأعمال"],
+   tasks:[
+     {id:"d3-l8", text:"حل وحدة المحاضرة 8: تنفيذ الاستراتيجية (30 سؤال) في التدريب", unit:"المحاضرة 8: تنفيذ الاستراتيجية"},
+     {id:"d3-l9", text:"حل وحدة المحاضرة 9: تصميم ورقابة الاستراتيجية (30 سؤال) في التدريب", unit:"المحاضرة 9: تصميم ورقابة الاستراتيجية"},
+     {id:"d3-l10", text:"حل وحدة المحاضرة 10: الاستراتيجية الوظيفية واستراتيجية الأعمال (30 سؤال) في التدريب", unit:"المحاضرة 10: الاستراتيجية الوظيفية واستراتيجية الأعمال"},
+     {id:"d3-review", text:"راجع أخطاء النهاردة، واحفظ بالنجمة أي سؤال وقفت فيه عشان ترجع له", action:"mistakes", btn:"راجع أخطائي"}
+   ]},
+  {date:"2026-12-25", label:"الجمعة 25 ديسمبر", sub:"المحاضرات 11 و12 + المراجعة الشاملة · 90 سؤال، وبعدها فاينل كامل",
+   units:["المحاضرة 11: الخطة التنفيذية","المحاضرة 12: تحديات وفرص الإدارة الاستراتيجية","مراجعة شاملة"],
+   tasks:[
+     {id:"d4-l11", text:"حل وحدة المحاضرة 11: الخطة التنفيذية (30 سؤال) في التدريب", unit:"المحاضرة 11: الخطة التنفيذية"},
+     {id:"d4-l12", text:"حل وحدة المحاضرة 12: تحديات وفرص الإدارة الاستراتيجية (30 سؤال) في التدريب", unit:"المحاضرة 12: تحديات وفرص الإدارة الاستراتيجية"},
+     {id:"d4-rev", text:"حل وحدة المراجعة الشاملة (30 سؤال) في التدريب", unit:"مراجعة شاملة"},
+     {id:"d4-final", text:"اعمل امتحان فاينل كامل بالمقالي في ساعتين زي الامتحان الحقيقي، وقيّم المقالي بنفسك", action:"final", btn:"ابدأ الفاينل"},
+     {id:"d4-review", text:"راجع أخطاء الفاينل والأسئلة المحفوظة، وثبّت اللي وقفت فيه", action:"mistakes", btn:"راجع أخطائي"},
+     {id:"d4-saved", text:"عدّي على الأسئلة المحفوظة بالنجمة عدّة أخيرة", action:"saved", btn:"افتح المحفوظة"}
+   ]},
+  {date:"2026-12-26", label:"السبت 26 ديسمبر — صباح الامتحان", sub:"نظرة سريعة بس، من غير أسئلة جديدة تقيلة",
+   units:[],
+   tasks:[
+     {id:"d5-mistakes", text:"نظرة سريعة على أخطائك اللي لسه واقفة معاك بس", action:"mistakes", btn:"راجع أخطائي"},
+     {id:"d5-saved", text:"نظرة سريعة على الأسئلة المحفوظة بالنجمة", action:"saved", btn:"افتح المحفوظة"},
+     {id:"d5-essays", text:"راجع عناوين الأسئلة المقالية ونقط إجاباتها النموذجية من غير ما تحل جديد", action:"finalSetup", btn:"افتح الفاينل"},
+     {id:"d5-rest", text:"اقفل المذاكرة وريّح، وادخل الامتحان وانت هادي — بالتوفيق"}
+   ]}
+];
+function planTodayStr(){
+  var d=new Date(), m=d.getMonth()+1, day=d.getDate();
+  return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(day<10?"0":"")+day;
+}
+function planTaskDone(id){ return !!(store.planDone && store.planDone[id]); }
+function planDayState(day, today){
+  var done=day.tasks.filter(function(t){ return planTaskDone(t.id); }).length;
+  if(done===day.tasks.length) return {key:"done", badge:"خلص ✓"};
+  if(day.date===today) return {key:"today", badge:"النهاردة"};
+  if(day.date<today) return {key:"late", badge:"متأخر — كمّله على قد ما تقدر"};
+  return {key:"upcoming", badge:"جاي"};
+}
+function planCounts(){
+  var total=0, done=0;
+  STUDY_PLAN.forEach(function(day){ day.tasks.forEach(function(t){
+    total++; if(planTaskDone(t.id)) done++; }); });
+  return {done:done, total:total};
+}
+function paintPlanProgress(){
+  var c=planCounts(), pct=c.total?Math.round(c.done/c.total*100):0;
+  var bar=$("planProgressBar"), txt=$("planProgressText");
+  if(bar) bar.style.width=pct+"%";
+  if(txt) txt.textContent="خلصت "+c.done+" من "+c.total+" مهمة ("+pct+"%)";
+}
+function startPlanDay(day){
+  showView("train");
+  setScopeUnits(trainScopeState, day.units.slice());
+  $("trainType").value="all"; $("trainDiff").value="all"; $("trainLimit").value="all";
+  updateTrainCount();
+  startTraining(trainPool(), "خطة المذاكرة · "+day.label, trainTimeCfg);
+}
+function planAction(act){
+  if(act==="mistakes"){ showView("mistakes"); $("view-mistakes").scrollIntoView({behavior:"smooth",block:"start"}); }
+  else if(act==="saved"){ showView("saved"); $("view-saved").scrollIntoView({behavior:"smooth",block:"start"}); }
+  else if(act==="final"){ showView("final"); startFinal(); }
+  else if(act==="finalSetup"){ showView("final"); $("view-final").scrollIntoView({behavior:"smooth",block:"start"}); }
+}
+function renderStudyPlan(){
+  var card=$("studyPlanCard"), box=$("studyPlanBox");
+  if(!card||!box) return;
+  if(currentSubjectId!=="strategic-management"){ card.hidden=true; box.innerHTML=""; return; }
+  card.hidden=false;
+  var today=planTodayStr();
+  box.innerHTML='<div class="plan-progress"><span class="plan-count" id="planProgressText"></span>'
+    +'<div class="bar" role="progressbar" aria-label="تقدم خطة المذاكرة"><i id="planProgressBar" style="width:0%"></i></div></div>'
+    + STUDY_PLAN.map(function(day,di){
+        var st=planDayState(day,today);
+        return '<div class="plan-day is-'+st.key+'" data-plan-day="'+di+'">'
+          +'<div class="plan-day-head"><h3>'+esc(day.label)+'</h3>'
+          +'<span class="plan-badge '+st.key+'" data-plan-badge>'+esc(st.badge)+'</span></div>'
+          +'<p class="plan-sub">'+esc(day.sub)+'</p>'
+          +'<ol class="plan-tasks">'
+          + day.tasks.map(function(t){
+              var done=planTaskDone(t.id);
+              return '<li class="plan-task'+(done?' done':'')+'">'
+                +'<input type="checkbox" id="plan-'+t.id+'" data-plan-task="'+t.id+'"'+(done?' checked':'')
+                +' aria-label="علّم على إتمام: '+esc(t.text)+'">'
+                +'<label class="plan-task-text" for="plan-'+t.id+'">'+esc(t.text)+'</label>'
+                +(t.unit?'<button class="btn" type="button" data-plan-unit="'+esc(t.unit)+'">ابدأ</button>':'')
+                +(t.action?'<button class="btn" type="button" data-plan-action="'+t.action+'">'+esc(t.btn||"افتح")+'</button>':'')
+                +'</li>';
+            }).join("")
+          +'</ol>'
+          +(day.units.length?'<div class="btn-row"><button class="btn primary" type="button" data-plan-start="'+di+'">ابدأ تدريب وحدات اليوم كلها (90 سؤال)</button></div>':'')
+          +'</div>';
+      }).join("");
+  paintPlanProgress();
+  box.querySelectorAll("[data-plan-task]").forEach(function(cb){
+    cb.addEventListener("change",function(){
+      if(!store.planDone) store.planDone={};
+      if(cb.checked) store.planDone[cb.getAttribute("data-plan-task")]=true;
+      else delete store.planDone[cb.getAttribute("data-plan-task")];
+      saveStore();
+      var li=cb.closest(".plan-task");
+      if(li) li.classList.toggle("done",cb.checked);
+      paintPlanProgress();
+      var dayEl=cb.closest("[data-plan-day]");
+      if(dayEl){
+        var day=STUDY_PLAN[parseInt(dayEl.getAttribute("data-plan-day"),10)];
+        var st=planDayState(day,planTodayStr());
+        dayEl.className="plan-day is-"+st.key;
+        var badge=dayEl.querySelector("[data-plan-badge]");
+        if(badge){ badge.className="plan-badge "+st.key; badge.textContent=st.badge; }
+      }
+    });
+  });
+  box.querySelectorAll("[data-plan-unit]").forEach(function(btn){
+    btn.addEventListener("click",function(){ jumpToUnit(btn.getAttribute("data-plan-unit")); });
+  });
+  box.querySelectorAll("[data-plan-action]").forEach(function(btn){
+    btn.addEventListener("click",function(){ planAction(btn.getAttribute("data-plan-action")); });
+  });
+  box.querySelectorAll("[data-plan-start]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      startPlanDay(STUDY_PLAN[parseInt(btn.getAttribute("data-plan-start"),10)]); });
+  });
+}
 
 renderSubjects();
 renderUnits();
