@@ -132,7 +132,11 @@ html[data-theme="dark"] .btn.accent{color:#2a1c04}
 .plan-day.is-today{border-color:var(--brand2);background:var(--brand-soft)}
 .plan-day.is-late{border-color:var(--accent2)}
 .plan-day.is-done{opacity:.75}
-.plan-day-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.plan-day-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;cursor:pointer;list-style:none}
+.plan-day-head::-webkit-details-marker{display:none}
+.plan-day-head::after{content:'▾';margin-inline-start:auto;font-weight:800;color:var(--muted);transition:transform .2s}
+.plan-day:not([open]) .plan-day-head{margin-bottom:0}
+.plan-day:not([open]) .plan-day-head::after{transform:rotate(90deg)}
 .plan-day-head h3{margin:0;font-size:1.12rem}
 .plan-badge{border-radius:999px;padding:2px 12px;font-size:.82rem;font-weight:800;background:var(--surface3);color:var(--muted)}
 .plan-badge.today{background:var(--brand);color:var(--brand-ink)}
@@ -3138,9 +3142,9 @@ function renderStudyPlan(){
     +'<div class="bar" role="progressbar" aria-label="تقدم خطة المذاكرة"><i id="planProgressBar" style="width:0%"></i></div></div>'
     + STUDY_PLAN.map(function(day,di){
         var st=planDayState(day,today);
-        return '<div class="plan-day is-'+st.key+'" data-plan-day="'+di+'">'
-          +'<div class="plan-day-head"><h3>'+esc(day.label)+'</h3>'
-          +'<span class="plan-badge '+st.key+'" data-plan-badge>'+esc(st.badge)+'</span></div>'
+        return '<details class="plan-day is-'+st.key+'" data-plan-day="'+di+'"'+(day.date===today?' open':'')+'>'
+          +'<summary class="plan-day-head"><h3>'+esc(day.label)+'</h3>'
+          +'<span class="plan-badge '+st.key+'" data-plan-badge>'+esc(st.badge)+'</span></summary>'
           +'<p class="plan-sub">'+esc(day.sub)+'</p>'
           +'<ol class="plan-tasks">'
           + day.tasks.map(function(t){
@@ -3156,7 +3160,7 @@ function renderStudyPlan(){
             }).join("")
           +'</ol>'
           +(day.units.length?'<div class="btn-row"><button class="btn primary" type="button" data-plan-start="'+di+'">ابدأ تدريب وحدات اليوم كلها (90 سؤال)</button></div>':'')
-          +'</div>';
+          +'</details>';
       }).join("");
   paintPlanProgress();
   box.querySelectorAll("[data-plan-task]").forEach(function(cb){
