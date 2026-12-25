@@ -2421,7 +2421,9 @@ $("mistakesStart").addEventListener("click",function(){
   startTraining(pool, "مراجعة أخطائي", mistakesTimeCfg);
 });
 $("mistakesClear").addEventListener("click",function(){
-  store.mistakes = []; saveStore(); refreshProgress();
+  /* حذف الأخطاء يمسح إجاباتها الخطأ من حساب الدقة كمان، فتتحدث النسبة فورًا */
+  store.mistakes.forEach(function(id){ delete store.answers[id]; });
+  store.mistakes = []; saveStore(); refreshProgress(); renderMistakesList();
 });
 
 /* ---------- SAVED: تدريب على المحفوظة + مسح الكل بتأكيد ---------- */
