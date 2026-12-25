@@ -4204,7 +4204,7 @@ window.addEventListener("beforeunload",function(){
   var SB_KEY = "sb_publishable_X02wkYWkiVIB5O_kukbSoA_ucuHdXMT";
   var SUBJECT = SUBJECT_DATA[currentSubjectId].title;
   var MODE_LABEL = {train:"تدريب فردي", exam:"امتحان تجريبي",
-                    mistakes:"مراجعة أخطاء", coop:"تحدّي صحاب"};
+                    mistakes:"مراجعة أخطاء", coop:"تحدّي صحاب", final:"امتحان الفاينل"};
   var PAGE_SIZE = 20;
 
   var sbAnon = null, sbAdmin = null;
@@ -4215,6 +4215,68 @@ window.addEventListener("beforeunload",function(){
       sbAdmin = window.supabase.createClient(SB_URL, SB_KEY);
     }
   }catch(e){ sbAnon = null; sbAdmin = null; }
+
+
+  /* ---------- تحكم الأدمن في الأسئلة (إخفاء/تعديل إجابة) ---------- */
+  var OVERRIDES = {}, overridesError = false;
+  try{
+    Object.keys(SUBJECT_DATA).forEach(function(id){
+      SUBJECT_DATA[id].allQuestions = SUBJECT_DATA[id].questions.slice();
+    });
+  }catch(e){}
+  function overrideKey(subjectId, qid){ return subjectId + "|" + qid; }
+  function applyOverrides(rows){
+    OVERRIDES = {};
+    (rows || []).forEach(function(r){
+      OVERRIDES[overrideKey(r.subject_id, r.question_id)] = r;
+      var sd = SUBJECT_DATA[r.subject_id];
+      if(!sd) return;
+      var q = null;
+      (sd.allQuestions || sd.questions).forEach(function(x){
+        if(x.id === r.question_id) q = x;
+      });
+      if(!q) return;
+      if(r.answer_index !== null && r.answer_index !== undefined &&
+         q.options[r.answer_index] !== undefined)
+        q.answerIndex = r.answer_index;
+      q._hidden = !!r.hidden;
+    });
+    Object.keys(SUBJECT_DATA).forEach(function(id){
+      var sd = SUBJECT_DATA[id];
+      sd.questions = (sd.allQuestions || sd.questions).filter(function(q){
+        return !q._hidden;
+      });
+    });
+    try{
+      QUESTIONS = SUBJECT_DATA[currentSubjectId].questions;
+      BY_ID = {}; QUESTIONS.forEach(function(q){ BY_ID[q.id] = q; });
+      if(typeof rebuildUnits === "function") rebuildUnits();
+      if(typeof setSubject === "function") setSubject(currentSubjectId);
+    }catch(e){}
+  }
+  function loadOverrides(){
+    if(!sbAnon) return;
+    try{
+      sbAnon.from("question_overrides")
+        .select("subject_id,question_id,hidden,answer_index")
+        .then(function(res){
+          if(res.error){ overridesError = true; return; }
+          applyOverrides(res.data || []);
+        }, function(){ overridesError = true; });
+    }catch(e){ overridesError = true; }
+  }
+  loadOverrides();
+
+  /* ---------- أحداث كل سؤال (لإحصاء الأكثر خطأ) ---------- */
+  function logQuestionEvent(q, correct, mode){
+    if(!sbAnon || !q) return;
+    try{
+      sbAnon.from("question_events").insert({
+        visitor_id:visitorId, subject_id:currentSubjectId,
+        question_id:q.id, correct:!!correct, mode:mode || "train"
+      }).then(function(){}, function(){});
+    }catch(e){}
+  }
 
   /* ---------- هوية الزائر ---------- */
   var visitorId = null;
@@ -4374,8 +4436,27 @@ window.addEventListener("beforeunload",function(){
           coop._attemptLogged = true;
           var mine = (typeof me === "function") ? me() : null;
           logAttempt("coop", coop.questions.length, mine ? mine.score : 0);
+          (coop.history || []).forEach(function(h){
+            var q = BY_ID[h.qid]; if(!q) return;
+            var c = h.choices[coop.myId];
+            logQuestionEvent(q, c !== null && c !== undefined &&
+              c === correctDisplay(q, h.order), "coop");
+          });
         }
       }catch(e){}
+    };
+
+
+    var origRecordAnswer = recordAnswer;
+    recordAnswer = function(q, correct){
+      origRecordAnswer(q, correct);
+      var mode = "train";
+      try{
+        if(typeof currentMode !== "undefined" && currentMode) mode = currentMode;
+        if(typeof train !== "undefined" && train && /أخطاء/.test(train.title || ""))
+          mode = "mistakes";
+      }catch(e){}
+      logQuestionEvent(q, correct, mode);
     };
 
     var origMyDisplayName = myDisplayName;
@@ -4516,6 +4597,17 @@ window.addEventListener("beforeunload",function(){
     area.innerHTML = adminShell(
       '<div class="adm-stats" id="admStats"></div>'
 
+      + '<section class="adm-sec card"><h2>نسبة الدقة والإحصاءات</h2>'
+      + '<div id="admAccuracy"><p class="adm-empty">بنحمّل الإحصاءات…</p></div></section>'
+
+      + '<section class="adm-sec card"><h2>التحكم في الأسئلة</h2>'
+      + '<p class="muted small" style="margin:0">دوّر على سؤال واخفيه من كل الزوار أو عدّل إجابته الصح. التعديل بيسري على طول وبيفضل محفوظ.</p>'
+      + '<div class="adm-tools"><div class="field"><label for="admQSearch">دوّر في الأسئلة</label>'
+      + '<input id="admQSearch" type="search" placeholder="اكتب كلمة من السؤال…" autocomplete="off"></div></div>'
+      + '<div class="adm-rows" id="admQResults"><p class="adm-empty">اكتب كلمة للبحث، أو شوف الأسئلة المعدّلة تحت.</p></div>'
+      + '<h3>الأسئلة المعدّلة حاليًا</h3>'
+      + '<div class="adm-rows" id="admQOverrides"><p class="adm-empty">بنحمّل التعديلات…</p></div></section>'
+
       + '<section class="adm-sec card"><h2>فاتحين دلوقتي '
       + '<span class="muted" id="admOnlineCount"></span></h2>'
       + '<p class="muted small" style="margin:0">اللي آخر ظهور ليهم من أقل من دقيقتين ونص — القائمة بتتحدّث كل 30 ثانية.</p>'
@@ -4559,6 +4651,12 @@ window.addEventListener("beforeunload",function(){
     });
     document.getElementById("admExportVisits").addEventListener("click", exportVisits);
     document.getElementById("admExportAttempts").addEventListener("click", exportAttempts);
+    var qTimer = null;
+    document.getElementById("admQSearch").addEventListener("input", function(ev){
+      clearTimeout(qTimer);
+      var v = ev.target.value;
+      qTimer = setTimeout(function(){ renderQSearch(v); }, 350);
+    });
 
     loadDashboard();
     stopAdminAutoRefresh();
@@ -4571,6 +4669,8 @@ window.addEventListener("beforeunload",function(){
   }
   function loadDashboard(quiet){
     loadStats();
+    loadAccuracy();
+    loadQOverrides();
     renderOnline();
     loadVisits(quiet);
     loadAttempts(quiet);
@@ -4817,6 +4917,193 @@ window.addEventListener("beforeunload",function(){
           });
       });
     });
+  }
+
+
+  /* ---------- نسبة الدقة لكل مادة ووضع + الأكثر خطأ ---------- */
+  function loadAccuracy(){
+    var box = document.getElementById("admAccuracy");
+    if(!box || !sbAdmin || !adm.loggedIn) return;
+    Promise.all([
+      sbAdmin.from("attempts").select("subject,mode,total,correct")
+        .order("created_at", {ascending:false}).limit(5000)
+        .then(function(r){ return r.data || []; }, function(){ return []; }),
+      sbAdmin.from("question_events")
+        .select("subject_id,question_id,correct")
+        .order("created_at", {ascending:false}).limit(10000)
+        .then(function(r){ return r; }, function(){ return {error:true}; })
+    ]).then(function(r){
+      var box2 = document.getElementById("admAccuracy");
+      if(!box2) return;
+      var tot = 0, cor = 0, bySubject = {}, byMode = {};
+      r[0].forEach(function(a){
+        tot += a.total || 0; cor += a.correct || 0;
+        var s = bySubject[a.subject || "—"] = bySubject[a.subject || "—"] || {t:0,c:0,n:0};
+        s.t += a.total || 0; s.c += a.correct || 0; s.n++;
+        var m = byMode[a.mode || "—"] = byMode[a.mode || "—"] || {t:0,c:0,n:0};
+        m.t += a.total || 0; m.c += a.correct || 0; m.n++;
+      });
+      var pct = function(c, t){ return t ? Math.round(c / t * 100) + "%" : "—"; };
+      var rows = function(obj, label){
+        return Object.keys(obj).map(function(k){
+          var v = obj[k];
+          return '<div class="adm-row"><span class="who"><b>' + esc(label(k)) + '</b>'
+            + '<span class="muted small">' + v.n + ' محاولة</span></span>'
+            + '<span class="meta"><span class="k">الدقة</span><b>' + pct(v.c, v.t)
+            + '</b></span><span class="meta"><span class="k">صح من الكل</span><b>'
+            + v.c + ' من ' + v.t + '</b></span></div>';
+        }).join("");
+      };
+      var html = '<div class="adm-stats"><div class="adm-stat"><div class="num">'
+        + pct(cor, tot) + '</div><div class="lbl">نسبة الدقة الكلية ('
+        + cor + ' صح من ' + tot + ')</div></div></div>'
+        + '<h3>حسب المادة</h3>' + (rows(bySubject, function(k){ return k; })
+            || '<p class="adm-empty">لسه مفيش محاولات.</p>')
+        + '<h3>حسب الوضع</h3>' + (rows(byMode, function(k){
+            return MODE_LABEL[k] || k; })
+            || '<p class="adm-empty">لسه مفيش محاولات.</p>');
+      if(r[1].error){
+        html += '<h3>الأسئلة الأكثر خطأ</h3><p class="adm-empty">لسه مش مفعّلة — '
+          + 'شغّل SQL التحكم في Supabase عشان تتسجل إجابات كل سؤال.</p>';
+      } else {
+        var per = {};
+        (r[1].data || []).forEach(function(e){
+          var k = e.subject_id + "|" + e.question_id;
+          var v = per[k] = per[k] || {subject:e.subject_id, qid:e.question_id, t:0, w:0};
+          v.t++; if(!e.correct) v.w++;
+        });
+        var worst = Object.keys(per).map(function(k){ return per[k]; })
+          .filter(function(v){ return v.w > 0; })
+          .sort(function(a, b){ return b.w - a.w || b.w/b.t - a.w/a.t; })
+          .slice(0, 15);
+        html += '<h3>الأسئلة الأكثر خطأ</h3>' + (worst.length ? worst.map(function(v){
+          var sd = SUBJECT_DATA[v.subject], q = null;
+          if(sd) (sd.allQuestions || sd.questions).forEach(function(x){
+            if(x.id === v.qid) q = x;
+          });
+          return '<div class="adm-row"><span class="who"><b>'
+            + esc(q ? q.question : v.qid) + '</b><span class="muted small">'
+            + esc(sd ? sd.title : v.subject) + (q ? ' · ' + esc(q.category) : '')
+            + '</span></span><span class="meta"><span class="k">غلط</span><b>'
+            + v.w + ' من ' + v.t + ' · ' + pct(v.w, v.t) + '</b></span></div>';
+        }).join("") : '<p class="adm-empty">لسه مفيش إجابات متسجلة لكل سؤال.</p>');
+      }
+      box2.innerHTML = html;
+    }, function(){});
+  }
+
+  /* ---------- التحكم في الأسئلة ---------- */
+  function findQuestion(subjectId, qid){
+    var sd = SUBJECT_DATA[subjectId]; if(!sd) return null;
+    var found = null;
+    (sd.allQuestions || sd.questions).forEach(function(q){
+      if(q.id === qid) found = q;
+    });
+    return found;
+  }
+  function qControlRow(subjectId, q){
+    var ov = OVERRIDES[overrideKey(subjectId, q.id)] || {};
+    var opts = q.options.map(function(o, i){
+      return '<option value="' + i + '"' + (i === q.answerIndex ? ' selected' : '')
+        + '>' + esc(o) + '</option>';
+    }).join("");
+    return '<div class="adm-row" data-qrow="' + esc(subjectId) + '|' + esc(q.id) + '">'
+      + '<span class="who"><b>' + esc(q.question) + '</b>'
+      + '<span class="muted small">' + esc(SUBJECT_DATA[subjectId].title)
+      + ' · ' + esc(q.category) + (q._hidden ? ' · مخفي حاليًا' : '') + '</span></span>'
+      + '<label class="muted small">الإجابة الصح <select data-qanswer>' + opts + '</select></label>'
+      + '<button class="btn" type="button" data-qsave>احفظ الإجابة</button>'
+      + '<button class="btn' + (q._hidden ? '' : ' danger') + '" type="button" data-qhide>'
+      + (q._hidden ? 'اظهر السؤال' : 'اخفي السؤال') + '</button>'
+      + '<span class="muted small" data-qmsg></span></div>';
+  }
+  function bindQControls(box){
+    if(!box) return;
+    box.querySelectorAll("[data-qrow]").forEach(function(row){
+      var parts = row.getAttribute("data-qrow").split("|");
+      var subjectId = parts[0], qid = parts[1];
+      var msg = row.querySelector("[data-qmsg]");
+      var save = function(fields, doneText){
+        if(!adm.loggedIn || !sbAdmin) return;
+        var q = findQuestion(subjectId, qid);
+        var ov = OVERRIDES[overrideKey(subjectId, qid)] || {};
+        var payload = {
+          subject_id:subjectId, question_id:qid,
+          hidden: fields.hidden !== undefined ? fields.hidden : !!ov.hidden,
+          answer_index: fields.answer_index !== undefined ? fields.answer_index
+            : (ov.answer_index !== undefined ? ov.answer_index : null),
+          updated_at:new Date().toISOString()
+        };
+        msg.textContent = "بنحفظ…";
+        sbAdmin.from("question_overrides").upsert(payload)
+          .then(function(res){
+            if(res.error){
+              msg.textContent = "ما اتحفظش — اتأكد إن SQL التحكم اتشغّل في Supabase.";
+              return;
+            }
+            OVERRIDES[overrideKey(subjectId, qid)] = payload;
+            if(q){
+              if(payload.answer_index !== null) q.answerIndex = payload.answer_index;
+              q._hidden = !!payload.hidden;
+            }
+            applyOverrides(Object.keys(OVERRIDES).map(function(k){ return OVERRIDES[k]; }));
+            msg.textContent = doneText;
+            loadQOverrides();
+          }, function(){ msg.textContent = "ما اتحفظش — جرّب تاني."; });
+      };
+      row.querySelector("[data-qsave]").addEventListener("click", function(){
+        save({answer_index:parseInt(row.querySelector("[data-qanswer]").value, 10)},
+             "اتحفظت الإجابة وسرت على الزوار.");
+      });
+      row.querySelector("[data-qhide]").addEventListener("click", function(){
+        var q = findQuestion(subjectId, qid);
+        save({hidden: !(q && q._hidden)},
+             q && q._hidden ? "السؤال ظهر تاني للزوار." : "السؤال اتخفى من كل الزوار.");
+      });
+    });
+  }
+  function renderQSearch(term){
+    var box = document.getElementById("admQResults");
+    if(!box || !adm.loggedIn) return;
+    term = String(term || "").trim();
+    if(term.length < 2){
+      box.innerHTML = '<p class="adm-empty">اكتب كلمة للبحث، أو شوف الأسئلة المعدّلة تحت.</p>';
+      return;
+    }
+    var out = [];
+    Object.keys(SUBJECT_DATA).forEach(function(id){
+      (SUBJECT_DATA[id].allQuestions || SUBJECT_DATA[id].questions)
+        .forEach(function(q){
+          if(out.length < 30 && q.question.indexOf(term) >= 0)
+            out.push(qControlRow(id, q));
+        });
+    });
+    box.innerHTML = out.length ? out.join("")
+      : '<p class="adm-empty">مفيش أسئلة مطابقة لبحثك.</p>';
+    bindQControls(box);
+  }
+  function loadQOverrides(){
+    var box = document.getElementById("admQOverrides");
+    if(!box || !sbAdmin || !adm.loggedIn) return;
+    sbAdmin.from("question_overrides")
+      .select("subject_id,question_id,hidden,answer_index,updated_at")
+      .order("updated_at", {ascending:false}).limit(200)
+      .then(function(res){
+        var box2 = document.getElementById("admQOverrides");
+        if(!box2) return;
+        if(res.error){
+          box2.innerHTML = '<p class="adm-empty">التحكم في الأسئلة لسه مش مفعّل — '
+            + 'شغّل SQL التحكم مرة واحدة في Supabase وبعدين حدّث البيانات.</p>';
+          return;
+        }
+        applyOverrides(res.data || []);
+        var rows = (res.data || []).map(function(r){
+          var q = findQuestion(r.subject_id, r.question_id);
+          return q ? qControlRow(r.subject_id, q) : "";
+        }).join("");
+        box2.innerHTML = rows || '<p class="adm-empty">لسه ما عدّلتش أي سؤال.</p>';
+        bindQControls(box2);
+      }, function(){});
   }
 
   /* ---------- تصدير CSV ---------- */
