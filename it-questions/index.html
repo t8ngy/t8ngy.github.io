@@ -1510,8 +1510,12 @@ UNITS.sort(function(a,b){
 });
 
 function $(id){ return document.getElementById(id); }
-function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
-  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function esc(s){ var e=String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; });
+  /* لفّ الكود والرموز باتجاه LTR عشان < و> ما يتقلبوش بصريًا في النص العربي */
+  return e.replace(/(?:[A-Za-z0-9_]+|&(?:lt|gt|amp|quot|#39);|[()[\]{};,.:'+\-*\/%=!|#]+)(?:[ ]*(?:[A-Za-z0-9_]+|&(?:lt|gt|amp|quot|#39);|[()[\]{};,.:'+\-*\/%=!|#]+))*/g,
+    function(m){ return (m.indexOf("&lt;")>=0||m.indexOf("&gt;")>=0)
+      ? '<span dir="ltr" style="unicode-bidi:isolate">'+m+'</span>' : m; }); }
 function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1));
   var t=a[i];a[i]=a[j];a[j]=t; } return a; }
 function optionOrder(q){ return shuffle(q.options.map(function(_,i){return i;})); }
